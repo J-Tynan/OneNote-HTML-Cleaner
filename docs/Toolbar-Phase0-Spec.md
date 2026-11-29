@@ -51,25 +51,15 @@ Toolbar config keys (passed in worker request `config`):
 
 ### Edit toggle
 
-Edit mode is limited to text-focused nodes and must not alter structural semantics.
-
-Allowed editable targets (initial):
-
-- `p`
-- `li`
-- `td`
-
-Excluded targets (initial):
-
-- Heading tags (`h1`-`h6`)
-- Section/layout wrappers (`main`, `section`, `table`, `thead`, `tbody`, `tr`)
-- Semantic wrappers marked with table/column role metadata
+Edit mode covers note text, including headings, quotes, preformatted text, lists,
+table headers and cells, and text in semantic tables. Other text outside these
+blocks is given temporary inline editing hosts.
 
 Behavior:
 
-- Toggle ON enables `contenteditable` only on allowed targets.
-- Toggle OFF restores non-editable state.
-- No irreversible transforms; no mutation of structural wrappers.
+- Toggle ON enables editing without making section or table layout containers
+  into editing hosts; toolbar and other controls remain excluded.
+- Toggle OFF removes editing attributes and temporary inline hosts, preserving edits.
 
 ### Metadata panel toggle
 

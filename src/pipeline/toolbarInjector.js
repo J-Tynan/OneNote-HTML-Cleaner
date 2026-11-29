@@ -398,21 +398,26 @@ function buildScriptTag() {
     metadata = null;
   }
 
-  function hasSemanticsMarker(node){
-    if (!node || !node.closest) return false;
-    const semanticHit = node.closest('[data-onc-table-layout],[data-onc-col-role]');
-    if (semanticHit) return true;
-    return false;
-  }
-
   function editableTargets(){
-    const targets = Array.from(document.querySelectorAll('p, li, td'));
-    return targets.filter((node) => {
-      if (!node || !node.tagName) return false;
-      if (node.closest('#${TOOLBAR_ROOT_ID}')) return false;
-      if (hasSemanticsMarker(node)) return false;
-      return true;
+    const excluded = '#${TOOLBAR_ROOT_ID},script,style,noscript,template,svg,math,button,select,textarea';
+    const selector = 'p,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,pre,dt,dd,figcaption';
+    const targets = Array.from(document.body.querySelectorAll(selector))
+      .filter((node) => !node.closest(excluded));
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const parent = node.parentElement;
+      if (node.nodeValue.trim() && !parent.closest(excluded + ',' + selector)) textNodes.push(node);
+    }
+    textNodes.forEach((node) => {
+      const span = document.createElement('span');
+      span.dataset.oncEditWrapper = '1';
+      node.before(span);
+      span.appendChild(node);
+      targets.push(span);
     });
+    return targets;
   }
 
   function syncFloatingControls(){
@@ -506,16 +511,19 @@ function buildScriptTag() {
   }
 
   function setEditMode(enabled){
-    const targets = editableTargets();
+    const targets = enabled ? editableTargets() : document.querySelectorAll('[data-onc-editable="1"]');
     targets.forEach((node) => {
       if (enabled) {
         node.setAttribute('contenteditable', 'true');
         node.setAttribute('spellcheck', 'true');
         node.setAttribute('data-onc-editable', '1');
-      } else if (node.getAttribute('data-onc-editable') === '1') {
+      } else {
         node.removeAttribute('contenteditable');
         node.removeAttribute('spellcheck');
         node.removeAttribute('data-onc-editable');
+        if (node.dataset.oncEditWrapper === '1') {
+          node.replaceWith(...node.childNodes);
+        }
       }
     });
     root.dataset.oncEditing = enabled ? 'true' : 'false';

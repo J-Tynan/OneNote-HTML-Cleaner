@@ -240,6 +240,8 @@ The optional HTML theme toggle darkens yellow text highlights in the black theme
 
 For HTML exports, Advanced options can inject one responsive Edit Mode toolbar into converted pages when you explicitly enable it. It keeps primary editing actions available across phone, tablet, and desktop widths, with secondary formatting actions under More formatting.
 
+Edit mode covers note text including headings, quotes, lists and table cells. Reconvert the original notes to include toolbar updates.
+
 ## Roadmap
 
 The roadmap is focused on expanding the product carefully without weakening the stable MHTML workflow.
