@@ -1,7 +1,10 @@
 import assert from 'node:assert';
 import { JSDOM } from 'jsdom';
-import { ensureDomParserGlobals } from './node-test-helper.js';
+import { disableTestLogging, ensureDomParserGlobals } from './node-test-helper.js';
 import * as sanitize from '../src/pipeline/sanitize.js';
+import { FIXTURE_FILES, readFixture } from './fixtures.js';
+import { parseMht } from '../src/pipeline/mht.js';
+import { runPipeline } from '../src/pipeline/pipeline.js';
 
 ensureDomParserGlobals();
 
@@ -147,6 +150,35 @@ function normalizeLeadingTagParagraphIndentHtml(html) {
     console.log('detail cell blank-line spacer normalization: OK');
   }
 
+  {
+    const doc = new JSDOM(`
+      <html><body><main>
+        <p id="text">Before<br>After</p>
+        <p id="trailing">Text<br> </p>
+        <div id="nested">Before<br><span>Nested text</span></div>
+        <blockquote id="quote"><br>Quoted text</blockquote>
+        <p id="media"><br><video src="movie.mp4"></video></p>
+        <p id="interactive"><br><input type="checkbox"><a href="#target"></a></p>
+        <p id="anchor"><br><span id="target"></span></p>
+        <div id="container"><p><img src="image.png" alt="image"></p></div>
+        <p id="empty"> &nbsp;<br> </p>
+        <p id="wrapped-empty"><span> &nbsp;<br></span></p>
+        <table><tr><td>Cues</td><td>Notes</td></tr><tr>
+          <td>Cue</td><td><p id="table-note" style="font-size:11pt">Text<br><a href="#target">Link</a></p></td>
+        </tr><tr><td>Cue</td><td><p id="table-spacer" style="font-size:11pt"> <br> </p></td></tr></table>
+      </main></body></html>
+    `).window.document;
+    const contentIds = ['text', 'trailing', 'nested', 'quote', 'media', 'interactive', 'anchor', 'container', 'table-note'];
+    const before = contentIds.map((id) => doc.getElementById(id).outerHTML);
+    sanitize.normalizeContentBlankLineSpacers(doc);
+    assert.deepEqual(contentIds.map((id) => doc.getElementById(id).outerHTML), before, 'line-break cleanup must preserve content');
+    for (const id of ['empty', 'wrapped-empty', 'table-spacer']) {
+      const spacer = doc.getElementById(id);
+      assert(spacer.classList.contains('converted-content-spacer'), `${id} should remain a visible spacer`);
+      assert.equal(spacer.innerHTML, '<br>');
+    }
+  }
+
   const leadingTagIndentInput = `
     <html><body><main>
       <p style="margin:0;font-family:Calibri;font-size:11.0pt">Regular text</p>
@@ -167,3 +199,30 @@ function normalizeLeadingTagParagraphIndentHtml(html) {
   }
   console.log('sanitizer-onenote: PASS');
 })();
+
+await disableTestLogging();
+{
+  const parsed = parseMht(readFixture(FIXTURE_FILES.COMMUNICATE_MARKDOWN), { EnableCharsetFallback: true });
+  assert(parsed.html, 'fixture should contain decoded HTML');
+  const source = new DOMParser().parseFromString(parsed.html, 'text/html');
+  const result = await runPipeline(parsed.html, { imageMap: parsed.imageMap || {} });
+  const output = new DOMParser().parseFromString(result.output, 'text/html');
+  const getNote = (doc, cue) => {
+    const row = Array.from(doc.querySelectorAll('tr')).find((candidate) =>
+      candidate.cells.length === 2 && candidate.cells[0].textContent.trim() === cue
+    );
+    assert(row, `missing cue: ${cue}`);
+    return row.cells[1];
+  };
+  const normalizeText = (value) => value.replace(/\s+/g, ' ').trim();
+  for (const cue of ['What is Markdown?', 'Adding images', 'Adding code blocks', 'File extensions?', 'Adding a task list']) {
+    assert.equal(normalizeText(getNote(output, cue).textContent), normalizeText(getNote(source, cue).textContent), `${cue} note should survive conversion`);
+  }
+  const sourceLink = getNote(source, 'What is Markdown?').querySelector('a');
+  const outputLink = getNote(output, 'What is Markdown?').querySelector('a');
+  assert(sourceLink && outputLink, 'the Markdown note link should survive conversion');
+  assert.equal(outputLink.getAttribute('href'), sourceLink.getAttribute('href'));
+  assert.match(getNote(output, 'Adding images').textContent, /!\[Image of Yaktocat\]\(https:\/\/octodex\.github\.com\/images\/yaktocat\.png\)/);
+  assert.match(getNote(output, 'Adding code blocks').textContent, /``` javascript/);
+  console.log('mht note content preservation: PASS');
+}

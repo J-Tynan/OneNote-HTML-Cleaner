@@ -849,7 +849,8 @@ function renderDiagnostics() {
 /** @returns {void} */
 function updateZipButton() {
   if (!dom.downloadZip) return;
-  dom.downloadZip.disabled = runtime.successfulOutputs.size === 0;
+  dom.downloadZip.disabled = runtime.successfulOutputs.size === 0
+    && !state.queue.some((entry) => entry.status === 'success' && entry.nativeResult);
 }
 
 function updateSelectedDownloadButton() {
@@ -1684,7 +1685,10 @@ function onFileListClick(event) {
 /** @returns {Promise<void>} */
 async function onDownloadZipClick() {
   if (!runtime.downloadHelpers || typeof runtime.downloadHelpers.downloadZip !== 'function') return;
-  await runtime.downloadHelpers.downloadZip();
+  const nativeOutputs = state.queue.flatMap((entry) => entry.status === 'success' && entry.nativeResult
+    ? [{ name: entry.name || 'input.one', nativeResult: entry.nativeResult }]
+    : []);
+  await runtime.downloadHelpers.downloadZip(runtime.successfulOutputs, nativeOutputs);
 }
 
 async function onDownloadSelectedClick() {

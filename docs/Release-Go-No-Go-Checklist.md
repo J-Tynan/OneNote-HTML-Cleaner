@@ -16,9 +16,9 @@ The goal is to confirm that the production contract and public-facing copy descr
 
 ## Release Sign-Off Checklist
 
-- [ ] Confirm `README.md`, `RELEASE_NOTES.md`, and `TODO.md` describe the same browser-first `v1.0.0` scope.
-- [ ] Confirm public docs describe Markdown as experimental and toolbar injection, converted-page theme toggles, and externalized CSS as optional.
-- [ ] Confirm public docs distinguish experimental `.one` recovery from unsupported `.onepkg` conversion.
+- [x] Confirm `README.md`, `RELEASE_NOTES.md`, and `TODO.md` describe the same browser-first `v1.0.0` scope.
+- [x] Confirm public docs describe Markdown as experimental and toolbar injection, converted-page theme toggles, and externalized CSS as optional.
+- [x] Confirm public docs distinguish experimental `.one` recovery from unsupported `.onepkg` conversion.
 - [x] Public docs avoid broader browser-compatibility claims than the recorded verification supports.
 - [x] Service-worker update guidance is present: reload first, then unregister and reload only if stale assets persist.
 - [x] Screenshot asset filenames in `assets/release/` match the active release docs.

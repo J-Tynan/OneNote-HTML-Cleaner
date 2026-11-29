@@ -1075,10 +1075,12 @@ function isWhitespaceOnlyParagraphLike(el) {
   if (!el || !el.tagName) return false;
   const tag = String(el.tagName || '').toLowerCase();
   if (tag !== 'p' && tag !== 'div' && tag !== 'blockquote') return false;
-  if (el.querySelector && el.querySelector(':scope > br')) return true;
   const text = String(el.textContent || '');
-  if (!text) return true;
-  return text.replace(/[\u00a0\s]/g, '') === '';
+  if (text.replace(/[\u00a0\s]/g, '') !== '') return false;
+  return !Array.from(el.querySelectorAll('*')).some((child) => {
+    const childTag = String(child.tagName || '').toLowerCase();
+    return (childTag !== 'br' && childTag !== 'span') || child.attributes.length > 0;
+  });
 }
 
 /** @param {DomElementLike | null | undefined} table */
@@ -2120,7 +2122,6 @@ export function normalizeContentBlankLineSpacers(doc) {
     if (!isWhitespaceOnlyParagraphLike(el)) return;
     const inTable = Boolean(el.closest && el.closest('table,thead,tbody,tfoot,tr,td,th'));
     if (inTable && !shouldNormalizeTableBlankLineSpacer(el)) return;
-    if (el.querySelector && el.querySelector('img,svg,canvas,code,pre,ul,ol')) return;
     if (Array.from(el.classList || []).includes('converted-page-spacer')) return;
 
     el.textContent = '';

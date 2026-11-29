@@ -16,6 +16,23 @@ import { startStaticServer } from './playwright-server-helper.js';
 
     await page.goto(url, { waitUntil: 'networkidle' });
 
+    const importText = await page.locator('.import-stage').innerText();
+    if (/\.onepkg|recovery may be incomplete/i.test(importText)) {
+      throw new Error('Expected native format guidance to be in Help, not the import area');
+    }
+
+    await page.locator('#helpButton').click();
+    const nativeHelp = page.locator('#helpModal p').filter({ hasText: 'Native .one section conversion' });
+    const nativeHelpText = await nativeHelp.innerText();
+    if (!await nativeHelp.isVisible()
+      || !/experimental/i.test(nativeHelpText)
+      || !/incomplete or inaccurate/i.test(nativeHelpText)
+      || !/review/i.test(nativeHelpText)
+      || !/\.onepkg.*not supported/i.test(nativeHelpText)) {
+      throw new Error(`Expected native format limitations in Help, got: ${nativeHelpText}`);
+    }
+    await page.locator('#helpCloseButton').click();
+
     // A malformed native section must fail during worker preflight and expose
     // the specific reason without offering a download.
     await page.setInputFiles('#fileInput', {

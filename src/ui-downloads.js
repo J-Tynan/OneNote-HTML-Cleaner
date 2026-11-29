@@ -19,9 +19,10 @@ const logger = createLogger('ui');
  * @typedef {{ binary?: boolean }} JSZipFileOptions
  * @typedef {{ file: (name: string, data: string | Uint8Array, options?: JSZipFileOptions) => void, generateAsync: (options: { type: 'blob', compression?: string, mimeType?: string }) => Promise<Blob> }} JSZipLike
  * @typedef {new () => JSZipLike} JSZipConstructor
+ * @typedef {{ name: string, nativeResult: NativeImportResult }} NativeZipOutput
  * @typedef {{ disabled: boolean, textContent: string | null }} DownloadZipButton
  * @typedef {AdvancedOptionsControls & { downloadZipButton?: DownloadZipButton | null, successfulOutputs: Map<string, SuccessfulOutputValue>, [key: string]: unknown }} DownloadContext
- * @typedef {{ downloadBlob: (filename: string, text: string, mime?: string) => Promise<void>, downloadDebug: (name: string, text: string) => void, downloadBinary: (filename: string, blob: Blob) => void, downloadZip: (outputs?: Map<string, SuccessfulOutputValue>) => Promise<void>, downloadNativeZip: (file: File, nativeResult: NativeImportResult, selectedPagePaths?: Iterable<string>) => Promise<void>, getConversionConfig: () => PipelineConfigInput }} DownloadHelpers
+ * @typedef {{ downloadBlob: (filename: string, text: string, mime?: string) => Promise<void>, downloadDebug: (name: string, text: string) => void, downloadBinary: (filename: string, blob: Blob) => void, downloadZip: (outputs?: Map<string, SuccessfulOutputValue>, nativeOutputs?: NativeZipOutput[]) => Promise<void>, downloadNativeZip: (file: File, nativeResult: NativeImportResult, selectedPagePaths?: Iterable<string>) => Promise<void>, getConversionConfig: () => PipelineConfigInput }} DownloadHelpers
  */
 
 /**
@@ -379,13 +380,7 @@ export function createDownloadHelpers(ctx, updateZipButton) {
     logger.info({ msg: `downloadBlob: filename=${filename}`, meta: { hasCharset, hasDataImages, length: content.length } });
 
     const blob = new Blob([content], { type: `${mime};charset=utf-8` });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(a.href);
+    downloadBinary(filename, blob);
   }
 
   /**
@@ -404,12 +399,17 @@ export function createDownloadHelpers(ctx, updateZipButton) {
    */
   function downloadBinary(filename, blob) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(a.href);
+    const url = URL.createObjectURL(blob);
+    try {
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+    } finally {
+      a.remove();
+      // Allow the browser to resolve the URL before releasing it.
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
   }
 
   /**
@@ -434,10 +434,12 @@ export function createDownloadHelpers(ctx, updateZipButton) {
   }
 
   /**
+   * @param {Map<string, SuccessfulOutputValue>} [outputs]
+   * @param {NativeZipOutput[]} [nativeOutputs]
    * @returns {Promise<void>}
    */
-  async function downloadZip(outputs = ctx.successfulOutputs) {
-    if (!outputs.size || (outputs === ctx.successfulOutputs && (!ctx.downloadZipButton || ctx.downloadZipButton.disabled))) return;
+  async function downloadZip(outputs = ctx.successfulOutputs, nativeOutputs = []) {
+    if ((!outputs.size && !nativeOutputs.length) || (outputs === ctx.successfulOutputs && (!ctx.downloadZipButton || ctx.downloadZipButton.disabled))) return;
     const appWindow = /** @type {Window & typeof globalThis & { JSZip?: JSZipConstructor }} */ (window);
     const JSZip = appWindow.JSZip;
     if (!JSZip) {
@@ -511,6 +513,12 @@ export function createDownloadHelpers(ctx, updateZipButton) {
       zip.file(name, `\uFEFF${content}`);
     }
 
+    const nativeFolders = new Set();
+    for (const { name, nativeResult } of nativeOutputs) {
+      const uniqueName = buildUniqueFilename(baseNameFromFile(name), 'zip', nativeFolders);
+      addNativeToZip(zip, name, nativeResult, undefined, `native/${uniqueName.slice(0, -4)}/`);
+    }
+
     if (sharedCssParts.length) {
       const consolidated = consolidateCssRules(sharedCssParts.filter(Boolean).join('\n\n'));
       zip.file(sharedCssFilename, `${consolidated}\n`);
@@ -541,20 +549,14 @@ export function createDownloadHelpers(ctx, updateZipButton) {
   }
 
   /**
-   * @param {File} file
-  * @param {NativeImportResult} nativeResult
-  * @param {Iterable<string>} [selectedPagePaths]
-  * @returns {Promise<void>}
-  */
-  async function downloadNativeZip(file, nativeResult, selectedPagePaths) {
-    const appWindow = /** @type {Window & typeof globalThis & { JSZip?: JSZipConstructor }} */ (window);
-    const JSZip = appWindow.JSZip;
-    if (!JSZip) {
-      logger.error({ msg: 'JSZip not available; ensure dependency is installed and loaded' });
-      return;
-    }
-
-    const zip = new JSZip();
+   * @param {JSZipLike} zip
+   * @param {string} name
+   * @param {NativeImportResult} nativeResult
+   * @param {Iterable<string>} [selectedPagePaths]
+   * @param {string} [prefix]
+   * @returns {void}
+   */
+  function addNativeToZip(zip, name, nativeResult, selectedPagePaths, prefix = '') {
     const selectedPaths = selectedPagePaths ? new Set(selectedPagePaths) : null;
     const pages = (Array.isArray(nativeResult && nativeResult.pages) ? nativeResult.pages : [])
       .filter((page) => !selectedPaths || selectedPaths.has(page.path));
@@ -562,7 +564,7 @@ export function createDownloadHelpers(ctx, updateZipButton) {
 
     for (const page of pages) {
       if (!page || !page.path) continue;
-      zip.file(page.path, `\uFEFF${page.html || ''}`);
+      zip.file(`${prefix}${page.path}`, `\uFEFF${page.html || ''}`);
 
       const metadata = page && typeof page.metadata === 'object' ? page.metadata : null;
       if (metadata) {
@@ -570,7 +572,7 @@ export function createDownloadHelpers(ctx, updateZipButton) {
           ? page.path.replace(/\.html$/i, '.metadata.json')
           : `${page.path}.metadata.json`;
 
-        zip.file(metadataPath, `${JSON.stringify({ name: page.name || null, path: page.path, metadata }, null, 2)}\n`);
+        zip.file(`${prefix}${metadataPath}`, `${JSON.stringify({ name: page.name || null, path: `${prefix}${page.path}`, metadata }, null, 2)}\n`);
       }
 
       const resources = Array.isArray(page.resources) ? page.resources : [];
@@ -585,17 +587,34 @@ export function createDownloadHelpers(ctx, updateZipButton) {
             : null;
 
         if (!payload || payload.length === 0) continue;
-        zip.file(resource.path, payload, { binary: true });
+        zip.file(`${prefix}${resource.path}`, payload, { binary: true });
         writtenResources.add(resource.path);
       }
     }
 
     if (pages.length === 0) {
-      const baseName = toFolderSafeName(baseNameFromFile(file.name));
+      const baseName = toFolderSafeName(baseNameFromFile(name));
       const warnings = Array.isArray(nativeResult && nativeResult.warnings) ? nativeResult.warnings : [];
-      zip.file(`${baseName}/README.txt`, ['No converted pages were available for export in this build.', '', ...warnings].join('\n'));
+      zip.file(`${prefix}${baseName}/README.txt`, ['No converted pages were available for export in this build.', '', ...warnings].join('\n'));
+    }
+  }
+
+  /**
+   * @param {File} file
+   * @param {NativeImportResult} nativeResult
+   * @param {Iterable<string>} [selectedPagePaths]
+   * @returns {Promise<void>}
+   */
+  async function downloadNativeZip(file, nativeResult, selectedPagePaths) {
+    const appWindow = /** @type {Window & typeof globalThis & { JSZip?: JSZipConstructor }} */ (window);
+    const JSZip = appWindow.JSZip;
+    if (!JSZip) {
+      logger.error({ msg: 'JSZip not available; ensure dependency is installed and loaded' });
+      return;
     }
 
+    const zip = new JSZip();
+    addNativeToZip(zip, file.name, nativeResult, selectedPagePaths);
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/zip' });
     downloadBinary(`${baseNameFromFile(file.name)}_converted.zip`, blob);
   }

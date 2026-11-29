@@ -128,6 +128,8 @@ Converted output is designed to be more readable and easier to reuse than raw ex
 
 You can process one file or multiple files in the same session. Batch exports are packaged into a ZIP with deterministic, readable filenames so the result is easier to store and share. If you want to reset the current queue before starting a different batch, use `Clear files`.
 
+`Download all (ZIP)` includes experimental native sections under separate `native` subfolders, alongside any converted MHTML files. Select pages to download only those native pages.
+
 ### Simple Default Flow, Advanced Controls When Needed
 
 Advanced options group optional settings so the default conversion path does not require configuration. They can enable:
@@ -280,6 +282,10 @@ If the result is not close enough to the source note, treat it as a fidelity iss
 ### Why is the ZIP button disabled?
 
 `Download all (ZIP)` packages converted output and becomes available after conversion completes. If you have disabled auto-convert, click `Convert queued files`.
+
+### Why is a download stuck?
+
+`Download selected` and `Download all (ZIP)` both produce ZIP files; extract the ZIP to access the converted HTML. In Edge, check Downloads (`Ctrl+J`) for a warning or other status, and verify that the download folder has enough space and is writable. Try a fresh browser profile to rule out extensions or profile settings. If the app may be stale, follow the service-worker steps below and convert the file again.
 
 ### Why does the service worker show an old version?
 

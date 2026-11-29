@@ -101,6 +101,9 @@ try {
   const htmlName = Object.keys(htmlZip.files).find((name) => name.endsWith('.html'));
   assert(htmlName);
   assert.match(await htmlZip.file(htmlName).async('string'), /Test note 1/i);
+  await page.locator('.file-item [data-select-id]').first().check();
+  const selectedZip = await downloadZip(page, page.locator('#downloadSelected'));
+  assert.match(await selectedZip.file(htmlName).async('string'), /Test note 1/i);
 
   await page.locator('#clearFilesButton').click();
   await page.locator('#advancedOptions').evaluate((element) => { element.open = true; });

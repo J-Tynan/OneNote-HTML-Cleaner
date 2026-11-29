@@ -30,7 +30,7 @@ function formatError(error) {
 // Build/release automation can replace the literal token `__SW_CACHE_NAME__` with a new value.
 const CACHE = typeof sw.__SW_CACHE_NAME__ === 'string' && sw.__SW_CACHE_NAME__
   ? sw.__SW_CACHE_NAME__
-  : 'onenote-cleaner-v4';
+  : 'onenote-cleaner-v7';
 
 /** @type {string[]} */
 const ASSETS = [
