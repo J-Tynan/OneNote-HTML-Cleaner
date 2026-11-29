@@ -93,6 +93,7 @@ export async function runPipeline(htmlString, config = {}) {
   const logs = /** @type {PipelineLogEntry[]} */ ([]);
   const outputAssets = /** @type {OutputAsset[]} */ ([]);
   const resolvedConfig = normalizePipelineConfig(config);
+  const outputDecorationConfig = buildOutputDecorationConfig(resolvedConfig);
   const parseWarnings = /** @type {PipelineLogEntry[]} */ (ensureArray(resolvedConfig.ParseWarnings || resolvedConfig.parseWarnings));
   if (parseWarnings.length) {
     logs.push(...parseWarnings.map((entry) => ({
@@ -147,6 +148,9 @@ export async function runPipeline(htmlString, config = {}) {
       unitStrategy: resolvedConfig.UnitStrategy
     })));
     logs.push(...ensureArray(sanitize.normalizeAccessibleTextContrast(doc)));
+    if (outputDecorationConfig.ConvertedPageThemeToggleEnabled) {
+      logs.push(...ensureArray(sanitize.markYellowTextHighlights(doc)));
+    }
     logs.push(...ensureArray(sanitize.sanitizeImageAttributes(doc)));
     logs.push(...ensureArray(sanitize.annotateHandwritingAssets(doc, {
       enabled: resolvedConfig.HandwritingDetectionEnabled !== false,
@@ -270,7 +274,6 @@ export async function runPipeline(htmlString, config = {}) {
         .map((item) => ({ severity: /** @type {WarningSeverity} */ (item.level === 'error' ? 'error' : 'warning') }))
     );
 
-    const outputDecorationConfig = buildOutputDecorationConfig(resolvedConfig);
       const exportState = /** @type {ExportState} */ ({
       ExperimentalExportEnabled: outputDecorationConfig.ExperimentalExportEnabled,
       ExportFormat: outputDecorationConfig.ExportFormat,

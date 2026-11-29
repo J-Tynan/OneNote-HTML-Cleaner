@@ -1,13 +1,18 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { startRouteServer } from './playwright-server-helper.js';
+import { setupNodeTestEnvironment } from './node-test-helper.js';
+import { parseMht } from '../src/pipeline/mht.js';
+import { runPipeline } from '../src/pipeline/pipeline.js';
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
 (async () => {
+  await setupNodeTestEnvironment();
   const injectorPath = path.resolve(process.cwd(), 'src', 'pipeline', 'toolbarInjector.js');
   const injector = await import(pathToFileURL(injectorPath).href);
 
@@ -37,9 +42,52 @@ function assert(condition, message) {
     ExportFormat: 'html'
   });
 
+  const rawMht = fs.readFileSync(path.resolve('Tests', 'Test Basic Text.mht'), 'latin1');
+  const parsedMht = parseMht(rawMht);
+  assert(parsedMht.html, 'Expected Basic Text MHT to contain HTML');
+  const fixture = await runPipeline(parsedMht.html, {
+    ConvertedPageThemeToggleEnabled: true,
+    InjectTailwindCss: false,
+    imageMap: parsedMht.imageMap
+  });
+
+  const highlightInput = `<!doctype html><html lang="en"><head><title>Highlights</title></head><body><main>
+    <p id="yellow-block" style="background:yellow">Structural background</p>
+    <p><span id="named" style="background:yellow">Named <strong id="nested-color" style="color:#c00000">colored</strong></span>
+    <span id="hex" style="background-color:#ff0">Hex</span>
+    <span id="long-hex" style="background-color:#FFFF00">Long hex</span>
+    <span id="rgb" style="background:rgb(255,255,0)">RGB</span>
+    <span id="important" style="background:yellow !important;color:#c00000 !important">Important <strong id="important-child" style="color:#000000 !important">child</strong></span>
+    <span id="other" style="background:lime;color:#c00000">Other</span>
+    <span id="outside" style="color:#c00000">Outside</span></p>
+    <p><span id="repeated-1" style="background:yellow;font-weight:bold">One</span>
+    <span id="repeated-2" style="background:yellow;font-weight:bold">Two</span>
+    <span id="repeated-3" style="background:yellow;font-weight:bold">Three</span></p>
+    </main></body></html>`;
+  const highlightConfig = { ConvertedPageThemeToggleEnabled: true, InjectTailwindCss: false, CollapseInlineStyles: true };
+  const inlineHighlights = await runPipeline(highlightInput, highlightConfig);
+  assert(inlineHighlights.logs.some(entry => entry.step === 'CollapseInlineStyles'), 'Expected repeated highlight styles to exercise collapsing');
+  const externalHighlights = await runPipeline(highlightInput, {
+    ...highlightConfig,
+    ExternalizeCssEnabled: true,
+    ExternalizeCssMode: 'shared'
+  });
+  const externalCss = externalHighlights.assets.find(asset => asset.type === 'text/css');
+  assert(externalCss, 'Expected externalized CSS asset');
+  const disabledHighlights = await runPipeline(highlightInput, {
+    ...highlightConfig,
+    ConvertedPageThemeToggleEnabled: false
+  });
+  assert(!disabledHighlights.output.includes('onc-yellow-highlight'), 'Expected no highlight markers when the theme toggle is disabled');
+  const externalHtml = externalHighlights.output.replace('</head>', '<link rel="stylesheet" href="/highlights.css"></head>');
+
   const serverHandle = await startRouteServer({
     '/standard': standardHtml,
-    '/toolbar': toolbarHtml
+    '/toolbar': toolbarHtml,
+    '/fixture': fixture.output,
+    '/highlights-inline': inlineHighlights.output,
+    '/highlights-external': externalHtml,
+    '/highlights.css': { body: externalCss.content, headers: { 'Content-Type': 'text/css' } }
   });
   const baseUrl = serverHandle.baseUrl;
 
@@ -104,6 +152,96 @@ function assert(condition, message) {
     await page.waitForSelector('#onc-converted-theme-toggle');
     const persistedTheme = await page.evaluate(() => document.documentElement.getAttribute('data-onc-converted-theme'));
     assert(persistedTheme === 'black', 'Expected converted-page theme to persist per file via localStorage');
+
+    for (const route of ['/fixture', '/highlights-inline', '/highlights-external']) {
+      await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
+      const fixturePage = route === '/fixture';
+      const highlightSelector = fixturePage ? '.onc-yellow-highlight' : '#named';
+      assert(await page.locator(highlightSelector).count() === 1, `${route}: expected a marked yellow highlight`);
+      if (fixturePage) {
+        assert((await page.locator(highlightSelector).textContent()).includes('Highlighted text.'), 'Expected the MHT fixture highlight text');
+      }
+
+      const lightState = await page.evaluate(({ selector, fixturePage }) => {
+        const highlight = document.querySelector(selector);
+        const nested = fixturePage ? null : document.getElementById('nested-color');
+        return {
+          bg: getComputedStyle(highlight).backgroundColor,
+          nestedColor: nested ? getComputedStyle(nested).color : '',
+          importantBg: fixturePage ? '' : getComputedStyle(document.getElementById('important')).backgroundColor,
+          importantColor: fixturePage ? '' : getComputedStyle(document.getElementById('important')).color,
+          importantChildColor: fixturePage ? '' : getComputedStyle(document.getElementById('important-child')).color,
+          importantStyle: fixturePage ? '' : document.getElementById('important').getAttribute('style'),
+          importantChildStyle: fixturePage ? '' : document.getElementById('important-child').getAttribute('style')
+        };
+      }, { selector: highlightSelector, fixturePage });
+      assert(lightState.bg === 'rgb(255, 255, 0)', `${route}: expected original yellow highlight in light theme, got ${lightState.bg}`);
+      if (!fixturePage) assert(lightState.nestedColor === 'rgb(192, 0, 0)', `${route}: expected original nested text color in light theme`);
+      if (!fixturePage) assert(lightState.importantColor === 'rgb(192, 0, 0)' && lightState.importantChildColor === 'rgb(0, 0, 0)', `${route}: expected original important text colors in light theme`);
+
+      await page.click('#onc-converted-theme-toggle');
+      const darkState = await page.evaluate(({ selector, fixturePage }) => {
+        const highlight = document.querySelector(selector);
+        const style = getComputedStyle(highlight);
+        const luminance = (color) => {
+          const channels = color.match(/\d+/g).slice(0, 3).map(value => {
+            const channel = Number(value) / 255;
+            return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+          });
+          return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+        };
+        const contrast = (a, b) => {
+          const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+          return (values[0] + 0.05) / (values[1] + 0.05);
+        };
+        const getStyle = (id, property) => getComputedStyle(document.getElementById(id))[property];
+        return {
+          bg: style.backgroundColor,
+          color: style.color,
+          textContrast: contrast(style.color, style.backgroundColor),
+          backgroundContrast: contrast(style.backgroundColor, getComputedStyle(document.body).backgroundColor),
+          nestedColor: fixturePage ? '' : getStyle('nested-color', 'color'),
+          importantColor: fixturePage ? '' : getStyle('important', 'color'),
+          importantChildColor: fixturePage ? '' : getStyle('important-child', 'color'),
+          importantStyle: fixturePage ? '' : document.getElementById('important').getAttribute('style'),
+          importantChildStyle: fixturePage ? '' : document.getElementById('important-child').getAttribute('style'),
+          otherBg: fixturePage ? '' : getStyle('other', 'backgroundColor'),
+          otherColor: fixturePage ? '' : getStyle('other', 'color'),
+          outsideColor: fixturePage ? '' : getStyle('outside', 'color'),
+          blockBg: fixturePage ? '' : getStyle('yellow-block', 'backgroundColor'),
+          variants: fixturePage ? [] : ['hex', 'long-hex', 'rgb', 'important', 'repeated-1', 'repeated-2', 'repeated-3'].map(id => getStyle(id, 'backgroundColor'))
+        };
+      }, { selector: highlightSelector, fixturePage });
+      assert(darkState.bg === 'rgb(94, 94, 0)', `${route}: expected dark yellow highlight, got ${darkState.bg}`);
+      assert(darkState.textContrast >= 4.5, `${route}: text contrast ${darkState.textContrast} must be at least 4.5:1`);
+      assert(darkState.backgroundContrast >= 3, `${route}: highlight contrast ${darkState.backgroundContrast} against black must be at least 3:1`);
+      if (!fixturePage) {
+        assert(darkState.nestedColor === darkState.color, `${route}: expected nested explicit color to use the light foreground`);
+        assert(darkState.importantColor === darkState.color && darkState.importantChildColor === darkState.color, `${route}: expected important text colors to use the light foreground`);
+        assert(darkState.importantStyle === lightState.importantStyle && darkState.importantChildStyle === lightState.importantChildStyle, `${route}: theme switching must not mutate saved inline styles`);
+        assert(darkState.variants.every(bg => bg === darkState.bg), `${route}: expected yellow variants and collapsed highlights to darken`);
+        assert(darkState.otherBg === 'rgb(0, 255, 0)' && darkState.otherColor === 'rgb(192, 0, 0)', `${route}: expected other highlight colors unchanged`);
+        assert(darkState.outsideColor === 'rgb(192, 0, 0)', `${route}: expected outside text colors unchanged`);
+        assert(darkState.blockBg === 'rgb(255, 255, 0)', `${route}: expected structural yellow background unchanged`);
+      }
+      await page.reload({ waitUntil: 'networkidle' });
+      assert(await page.locator('html').getAttribute('data-onc-converted-theme') === 'black', `${route}: expected black theme after reload`);
+      const reloadedBg = await page.locator(highlightSelector).evaluate(element => getComputedStyle(element).backgroundColor);
+      assert(reloadedBg === darkState.bg, `${route}: expected dark highlight after reload`);
+      if (!fixturePage) {
+        const reloadedImportant = await page.locator('#important-child').evaluate(element => getComputedStyle(element).color);
+        assert(reloadedImportant === darkState.color, `${route}: expected important text color override after reload`);
+      }
+      await page.click('#onc-converted-theme-toggle');
+      const restored = await page.evaluate(({ selector, fixturePage }) => ({
+        bg: getComputedStyle(document.querySelector(selector)).backgroundColor,
+        nestedColor: fixturePage ? '' : getComputedStyle(document.getElementById('nested-color')).color,
+        importantBg: fixturePage ? '' : getComputedStyle(document.getElementById('important')).backgroundColor,
+        importantColor: fixturePage ? '' : getComputedStyle(document.getElementById('important')).color,
+        importantChildColor: fixturePage ? '' : getComputedStyle(document.getElementById('important-child')).color
+      }), { selector: highlightSelector, fixturePage });
+      assert(restored.bg === lightState.bg && restored.nestedColor === lightState.nestedColor && restored.importantBg === lightState.importantBg && restored.importantColor === lightState.importantColor && restored.importantChildColor === lightState.importantChildColor, `${route}: expected original light-theme colors after toggling back`);
+    }
 
     await page.goto(`${baseUrl}/toolbar`, { waitUntil: 'networkidle' });
     await page.waitForSelector('#onc-converted-theme-toggle');

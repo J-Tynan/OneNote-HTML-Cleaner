@@ -232,6 +232,10 @@ Use externalized CSS when you plan to keep exported HTML and CSS files together,
 
 Disable auto-convert if you want to queue files first and trigger conversion manually with the `Convert` button.
 
+### Converted-Page Theme Toggle
+
+The optional HTML theme toggle darkens yellow text highlights in the black theme and uses light text for readability. Original highlight and text colors remain in the light theme. Reconvert existing pages to include this behavior.
+
 ### Converted-Page Edit Toolbar
 
 For HTML exports, Advanced options can inject one responsive Edit Mode toolbar into converted pages when you explicitly enable it. It keeps primary editing actions available across phone, tablet, and desktop widths, with secondary formatting actions under More formatting.

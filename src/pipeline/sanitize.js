@@ -182,6 +182,54 @@ function remapLowContrastColor(value) {
 }
 
 /**
+ * @param {PipelineDocument} doc
+ * @returns {SanitizeLogEntry[]}
+ */
+export function markYellowTextHighlights(doc) {
+  let marked = 0;
+  const yellow = /^(?:yellow|#ff0|#ffff00|rgb\(\s*255\s*,\s*255\s*,\s*0\s*\))$/;
+  const selector = 'span[style],mark[style],b[style],strong[style],i[style],em[style],u[style],s[style],strike[style],del[style],code[style],small[style],sub[style],sup[style],a[style],cite[style]';
+  Array.from(doc.querySelectorAll(selector)).forEach(el => {
+    const declarations = parseInlineStyle(el.getAttribute('style'));
+    let color = '';
+    let important = false;
+    for (const entry of declarations) {
+      if (entry.prop === 'background-image' && !/^none(?:\s*!important)?$/i.test(entry.value.trim())) return;
+      if (entry.prop !== 'background' && entry.prop !== 'background-color') continue;
+      const nextImportant = /\s*!important\s*$/i.test(entry.value);
+      if (important && !nextImportant) continue;
+      color = entry.value.replace(/\s*!important\s*$/i, '').trim().toLowerCase();
+      important = nextImportant;
+    }
+    if (!yellow.test(color)) return;
+    if (el.classList.contains('onc-yellow-highlight')) return;
+    addClass(el, 'onc-yellow-highlight');
+    marked += 1;
+  });
+
+  // Inline !important declarations need variables so the theme can override them without changing the saved page.
+  Array.from(doc.querySelectorAll('.onc-yellow-highlight[style],.onc-yellow-highlight [style]')).forEach(el => {
+    let changed = false;
+    const declarations = parseInlineStyle(el.getAttribute('style'));
+    for (const entry of declarations) {
+      if (!/\s*!important\s*$/i.test(entry.value)) continue;
+      const original = entry.value.replace(/\s*!important\s*$/i, '').trim();
+      if (entry.prop === 'color' && !original.startsWith('var(--onc-yellow-highlight-fg,')) {
+        entry.value = `var(--onc-yellow-highlight-fg, ${original}) !important`;
+        changed = true;
+      } else if (el.classList.contains('onc-yellow-highlight')
+        && (entry.prop === 'background' || entry.prop === 'background-color')
+        && yellow.test(original.toLowerCase())) {
+        entry.value = `var(--onc-yellow-highlight-bg, ${original}) !important`;
+        changed = true;
+      }
+    }
+    if (changed) el.setAttribute('style', serializeInlineStyle(declarations));
+  });
+  return marked ? [{ step: 'MarkYellowTextHighlights', marked }] : [];
+}
+
+/**
  * @param {unknown} styleText
  * @returns {string | null}
  */

@@ -200,6 +200,17 @@ html[data-onc-converted-theme="black"] body [style*="background:rgb(255,255,255)
   background:transparent !important;
 }
 
+html[data-onc-converted-theme="black"] body .onc-yellow-highlight{
+  --onc-yellow-highlight-bg:#5e5e00;
+  --onc-yellow-highlight-fg:var(--onc-converted-fg);
+  background-color:var(--onc-yellow-highlight-bg) !important;
+}
+
+html[data-onc-converted-theme="black"] body .onc-yellow-highlight,
+html[data-onc-converted-theme="black"] body .onc-yellow-highlight *{
+  color:var(--onc-converted-fg) !important;
+}
+
 html[data-onc-converted-theme="black"] #onenote-cleaner-toolbar{
   background:var(--onc-converted-bg,#000);
   color:var(--onc-converted-fg,#d6d6cf);
