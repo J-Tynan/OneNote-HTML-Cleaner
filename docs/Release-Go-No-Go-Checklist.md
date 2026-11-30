@@ -22,7 +22,7 @@ The goal is to confirm that the production contract and public-facing copy descr
 - [x] Public docs avoid broader browser-compatibility claims than the recorded verification supports.
 - [x] Service-worker update guidance is present: reload first, then unregister and reload only if stale assets persist.
 - [x] Screenshot asset filenames in `assets/release/` match the active release docs.
-- [ ] Confirm historical screenshot captions and alt text remain accurate.
+- [ ] Confirm v1.0 screenshot captions and alt text remain accurate.
 - [ ] Final `v1.0.0` RC verification results are recorded after the release-facing docs are locked.
 - [ ] Create the `v1.0.0` tag only after `main` is green and all release checks are complete.
 
@@ -36,39 +36,39 @@ The goal is to confirm that the production contract and public-facing copy descr
 
 ## Screenshot Inventory
 
-These historical v0.2 screenshots predate the current UI. Capture or refresh is optional release collateral and is not required for `v1.0.0`.
+The v1.0 screenshot set is optional release collateral and is not required for `v1.0.0`.
 
-Use `docs/Release-Screenshot-Shot-List.md` for the exact filenames, scene descriptions, caption text, and alt-text wording.
+Use [the screenshot inventory](Release-Screenshot-Shot-List.md) for the complete set and exact filenames, captions, and alt text.
 
 ### 1. Main import workflow
 
-- Scene: homepage import panel with one queued `.mht` file and the primary convert action visible
-- Caption: Import MHTML files, review the queue, and convert in a single browser-first workflow.
-- Alt text: Homepage showing the import panel, one queued MHTML file, and the convert action.
+- Scene: homepage with three queued `.mht` files and the manual convert action visible
+- Caption: With automatic conversion disabled, queue files and start conversion manually.
+- Alt text: Homepage showing three queued MHTML files and an enabled Convert queued files button.
 
 ### 2. Converted page output
 
 - Scene: converted page showing headings, a table, and a handwriting raster
-- Caption: Converted output preserves document structure, tables, and handwriting as raster content.
-- Alt text: Converted page showing headings, a table, and preserved handwriting as a raster image.
+- Caption: Converted HTML preserves headings, a table, and handwriting as a raster image.
+- Alt text: Converted page showing headings, a table, and handwritten text.
 
 ### 3. Advanced options
 
-- Scene: Advanced options expanded with optional output controls visible, including externalized CSS, Markdown export, converted-page theme toggle, and toolbar injection
-- Caption: Advanced options expose optional output controls such as externalized CSS, Markdown export, converted-page theme toggles, and toolbar injection without changing the default HTML workflow.
-- Alt text: Advanced options expanded with externalized CSS, Markdown export, converted-page theme toggle, and toolbar injection controls visible.
+- Scene: Advanced options expanded with Markdown and the Obsidian-compatible flavor selected
+- Caption: Advanced options include experimental Markdown and optional HTML export controls.
+- Alt text: Advanced options with Markdown and the Obsidian-compatible flavor selected; HTML-only theme and toolbar options are disabled.
 
 ### 4. ZIP export
 
 - Scene: ZIP export result showing readable filenames
-- Caption: Batch exports produce readable filenames that are easier to store and share.
-- Alt text: ZIP export result showing multiple converted files with readable filenames.
+- Caption: Batch ZIP downloads contain converted HTML files with readable filenames.
+- Alt text: Four successfully converted files beside a ZIP archive showing their HTML filenames.
 
 ### 5. Accessibility note asset
 
-- Scene: exported HTML structure showing one page-level `h1` and a `<main>` landmark
-- Caption: Exported HTML keeps a single page-level heading and a main landmark for a cleaner accessibility baseline.
-- Alt text: Exported HTML structure highlighting a single page-level h1 and a main landmark.
+- Scene: exported HTML structure showing a page-level `h1` and a `<main>` landmark
+- Caption: Converted HTML includes a main landmark and a page-level heading.
+- Alt text: Browser developer tools showing a page-level h1 inside a main landmark.
 
 ## Final RC Verification Record
 

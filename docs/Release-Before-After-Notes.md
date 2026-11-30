@@ -1,4 +1,4 @@
-# v0.2 Before / After Comparison Notes
+# v1.0.0 Before / After Comparison Notes
 
 Use this note set when describing the same OneNote page in two states: the default OneNote `.mht` / `.mhtml` export opened directly in the browser, and the cleaned HTML output produced by this app.
 
@@ -6,13 +6,14 @@ Keep the comparison factual. The goal is to show the difference in readability a
 
 ## Reusable Note Set
 
-- Before: Opening the default OneNote export directly in the browser can surface compatibility warnings, slower load behavior, and a harder-to-read page shaped by authoring markup and layout scaffolding rather than normal web content.
-- After: The cleaned HTML output removes much of that noise, restores clearer headings, lists, tables, and images, and behaves more like a normal standalone HTML page in the browser.
-- Why it matters: The difference is not only visual. The cleaned result is easier to read, inspect, reuse, and share without asking the reader to work around the friction of the raw export.
+- Before: The raw OneNote export opened in the browser shows missing image placeholders.
+- After: The cleaned HTML of the same note shows images and emoji that were missing in the raw export.
+- Why it matters: The comparison illustrates a specific visual difference between the two versions of this note.
 
 ## Usage Guardrails
 
 - Reuse this note set only for comparisons backed by the existing before/after screenshots in `assets/release/`.
+- The screenshots do not show browser warnings, load times, or browser-extension behavior; do not present them as evidence of those claims.
 - Keep references to dark-mode-friendly viewing optional, not default, because the converted-page theme toggle remains opt-in.
 - Do not imply stable native `.one` fidelity, `.docx` export, or a general browser-compatibility guarantee. Current `.one` recovery is experimental; `.onepkg` remains unsupported.
 

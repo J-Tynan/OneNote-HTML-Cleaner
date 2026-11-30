@@ -1,59 +1,113 @@
-# v0.2 Release Screenshot Inventory
+# v1.0.0 Release Screenshot Inventory
 
-Use this document as the filename, scene, caption, and alt-text source of truth for `0.2.0`.
+This is the filename, caption, and alt-text source of truth for the screenshots in `assets/release/`. Captions describe the captured scenes; optional features and experimental formats should be labeled accordingly.
 
-The historical `v0.2` screenshot set is captured under `assets/release/`. The homepage and controls have since changed; do not present these images as current UI.
+## Import and app views
 
-## Asset Status
+### Queued import workflow
 
-- Keep all current release assets under `assets/release/` with the filenames below.
-- Do not recapture or rename assets unless the product UI changes enough that the current image becomes misleading.
-- If wording drifts from what an image actually shows, update the docs to match the captured asset rather than inventing a cleaner description.
+- File: [release-import-workflow.jpeg](../assets/release/release-import-workflow.jpeg)
+- Caption: With automatic conversion disabled, queue files and start conversion manually.
+- Alt text: Homepage showing three queued MHTML files and an enabled Convert queued files button.
 
-## Current Files
+### Multiple-file selection
 
-### 1. Main import workflow
+- File: [release-import-multiple-workflow.jpg](../assets/release/release-import-multiple-workflow.jpg)
+- Caption: Select multiple exported OneNote files using the file picker.
+- Alt text: File picker over the homepage with multiple MHTML files selected.
 
-- Filename: `assets/release/release-import-workflow.png`
-- Scene: homepage import panel with one queued `.mht` file and the primary convert action visible
-- Caption: Import MHTML files, review the queue, and convert in a single browser-first workflow.
-- Alt text: Homepage showing the import panel, one queued MHTML file, and the convert action.
-- Notes: keep the queue small and readable; show the core homepage flow rather than advanced settings.
+### Desktop homepage
 
-### 2. Converted page output
+- File: [release-desktop.jpeg](../assets/release/release-desktop.jpeg)
+- Caption: The desktop homepage before files are added.
+- Alt text: Desktop homepage in light theme with an empty file list.
 
-- Filename: `assets/release/release-converted-output.png`
-- Scene: converted page showing headings, a table, and a handwriting raster
-- Caption: Converted output preserves document structure, tables, and handwriting as raster content.
-- Alt text: Converted page showing headings, a table, and preserved handwriting as a raster image.
-- Notes: choose a converted page that reads clearly at screenshot scale and includes the handwriting raster in-frame.
+### Tablet homepage
 
-### 3. Advanced options
+- File: [release-tablet.jpeg](../assets/release/release-tablet.jpeg)
+- Caption: The homepage at tablet width before files are added.
+- Alt text: Tablet-width homepage in light theme with an empty file list.
 
-- Filename: `assets/release/release-advanced-options-markdown.png`
-- Scene: Advanced options expanded with optional output controls visible, including externalized CSS, Markdown export, converted-page theme toggle, and toolbar injection
-- Caption: Advanced options expose optional output controls such as externalized CSS, Markdown export, converted-page theme toggles, and toolbar injection without changing the default HTML workflow.
-- Alt text: Advanced options expanded with externalized CSS, Markdown export, converted-page theme toggle, and toolbar injection controls visible.
-- Notes: the historical image shows a Light/Dark toggle with a separate OLED option; the current UI offers a Light/Black toggle instead.
+### Mobile homepage
 
-### 4. ZIP export
+- File: [release-mobile.jpeg](../assets/release/release-mobile.jpeg)
+- Caption: The homepage at mobile width before files are added.
+- Alt text: Mobile-width homepage in light theme with an empty file list.
 
-- Filename: `assets/release/release-zip-export.png`
-- Scene: ZIP export result showing readable filenames
-- Caption: Batch exports produce readable filenames that are easier to store and share.
-- Alt text: ZIP export result showing multiple converted files with readable filenames.
-- Notes: capture the clearest product-visible proof of readable filenames. If file explorer framing is necessary, keep it tight and legible.
+### App dark theme
 
-### 5. Accessibility note asset
+- File: [release-app-dark-theme.jpeg](../assets/release/release-app-dark-theme.jpeg)
+- Caption: The app offers a dark UI theme.
+- Alt text: Homepage in dark theme with an empty file list.
 
-- Filename: `assets/release/release-accessibility-structure.png`
-- Scene: exported HTML structure showing one page-level `h1` and a `<main>` landmark
-- Caption: Exported HTML keeps a single page-level heading and a main landmark for a cleaner accessibility baseline.
-- Alt text: Exported HTML structure highlighting a single page-level h1 and a main landmark.
-- Notes: this can be a supporting figure rather than a hero image. Prioritize clarity of the structure evidence over visual polish.
+### Help
 
-## Alignment Check
+- File: [release-help.jpg](../assets/release/release-help.jpg)
+- Caption: In-app Help explains the conversion workflow and format limitations.
+- Alt text: Help dialog with the Start a conversion section expanded.
 
-- The caption and alt-text strings for these five assets should match exactly in `README.md` and `docs/Release-Go-No-Go-Checklist.md`.
-- `RELEASE_NOTES.md` should describe the same feature set and release scope without needing to repeat every caption verbatim.
-- Keep the release copy narrow: browser-first MHTML cleaning, experimental `.one` recovery and Markdown, unsupported `.onepkg`, and no broader browser-support claims than the recorded verification supports.
+## Output and export
+
+### Rich converted output
+
+- File: [release-rich-content.jpeg](../assets/release/release-rich-content.jpeg)
+- Caption: Converted HTML preserves headings, a table, and handwriting as a raster image.
+- Alt text: Converted page showing headings, a table, and handwritten text.
+
+### Basic converted output
+
+- File: [release-converted-output.jpg](../assets/release/release-converted-output.jpg)
+- Caption: A converted page showing headings and basic text formatting.
+- Alt text: Converted Basic Text page showing headings and formatted text.
+
+### Advanced options
+
+- File: [release-advanced-options-markdown.jpeg](../assets/release/release-advanced-options-markdown.jpeg)
+- Caption: Advanced options include experimental Markdown and optional HTML export controls.
+- Alt text: Advanced options with Markdown and the Obsidian-compatible flavor selected; HTML-only theme and toolbar options are disabled.
+
+### ZIP export
+
+- File: [release-zip-export.jpg](../assets/release/release-zip-export.jpg)
+- Caption: Batch ZIP downloads contain converted HTML files with readable filenames.
+- Alt text: Four successfully converted files beside a ZIP archive showing their HTML filenames.
+
+### Converted-page theme
+
+- File: [release-dark-theme.jpeg](../assets/release/release-dark-theme.jpeg)
+- Caption: An optional theme toggle can add a black background to converted HTML pages.
+- Alt text: Converted Basic Text page with a black background and theme toggle.
+- Notes: This shows an exported page, not the app's dark UI theme.
+
+### Converted-page toolbar
+
+- File: [release-toolbar.jpeg](../assets/release/release-toolbar.jpeg)
+- Caption: An optional editing toolbar can be added to converted HTML pages.
+- Alt text: Converted page with its editing toolbar and formatting menu open.
+
+### HTML structure
+
+- File: [release-accessibility-structure.jpg](../assets/release/release-accessibility-structure.jpg)
+- Caption: Converted HTML includes a main landmark and a page-level heading.
+- Alt text: Browser developer tools showing a page-level h1 inside a main landmark.
+- Notes: This is a structure example, not a substitute for an accessibility audit.
+
+## Before and after
+
+### Raw export
+
+- File: [release-before.jpeg](../assets/release/release-before.jpeg)
+- Caption: Raw OneNote MHTML export opened in the browser, with missing image placeholders.
+- Alt text: Raw OneNote MHTML export showing missing image placeholders.
+
+### Cleaned output
+
+- File: [release-after.jpeg](../assets/release/release-after.jpeg)
+- Caption: Cleaned HTML of the same note, with images and emoji visible.
+- Alt text: Cleaned HTML version of the same note showing images and emoji.
+
+## Alignment check
+
+- Keep captions and alt text consistent with the screenshots used in `README.md` and the release checklist.
+- Keep release copy narrow: browser-first MHTML cleaning, experimental `.one` recovery and Markdown, unsupported `.onepkg`, and no broader browser-support claims than the recorded verification supports.
+- Screenshot updates are optional and do not gate the `v1.0.0` release.

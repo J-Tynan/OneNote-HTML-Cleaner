@@ -26,6 +26,8 @@ The next release path is to complete the browser-first `v1.0.0` acceptance gate 
 
 ## Recent Success
 
+- [x] Update the README and release screenshot inventory with the current v1.0 screenshot set and before/after comparison. (2026-11-30)
+- [x] Improve converted-page dark-theme highlight readability and expand Edit Mode to cover note text across headings, quotes, lists, and table cells, with Playwright regression coverage. (2026-11-29)
 - [x] Complete the production JavaScript runtime TypeScript migration. (2026-09-01)
 - [x] Add explicit file-size messaging for optional toolbar and theme-toggle output. (2026-10-03, PR #12.)
 - [x] Complete bounded native `.one` header, transaction-log, and root-fragment structural research with fixture-backed tests; no page or conversion support is claimed. (2026-10-18)
@@ -199,7 +201,7 @@ Note: The browser-first workflow is implemented and has substantial regression, 
 ## HTML Output Standard Compliance (release‑blocking)
 
 Derived from `docs/HTML-Output-Standard.md`.  
-All items in this section must be satisfied before tagging the first stable release.
+These completed checks record the HTML output baseline to maintain for the upcoming `v1.0.0` release.
 
 ### Document structure
 
@@ -301,11 +303,12 @@ Success criteria:
 
 First-pass release tasks:
 
-- [ ] [P1] Confirm README, in-app messaging, architecture/contracts, and release notes consistently describe experimental `.one` recovery and unsupported `.onepkg` conversion.
+- [x] [P1] Confirm README, in-app messaging, architecture/contracts, and release notes consistently describe experimental `.one` recovery and unsupported `.onepkg` conversion. (2026-11-30)
 - [ ] [P1] Run the release verification pass: `npm ci`, `npm run typecheck`, `npm run test:gate:native`, relevant Playwright smoke tests, and accessibility audits; record results in the release checklist.
 - [ ] [P1] Perform clean-profile manual acceptance of MHTML import, experimental `.one` recovery, HTML and Markdown output, ZIP contents, offline use, optional externalized CSS, unsupported `.onepkg` messaging, and responsive/accessibility-critical UI states.
-- [ ] [P1] Verify release notes and support documentation represent the current browser-first product and the limitations of experimental native recovery.
-- [ ] [P3] Capture or refresh release screenshots when ready; screenshot updates are optional and do not gate `v1.0.0`.
+- [ ] [P1] Recheck release notes and support documentation before final sign-off so they still represent the browser-first product and the limitations of experimental native recovery.
+- [x] [P3] Capture and document the current release screenshot set. (2026-11-30; see `docs/Release-Screenshot-Shot-List.md`.)
+- [ ] [P3] Confirm screenshot captions and alt text remain accurate as recorded in the release checklist; further screenshot updates are optional and do not gate `v1.0.0`.
 - [ ] [P1] Tag `v1.0.0` only after CI, the release verification pass, and manual acceptance are complete.
 
 Verification follow-up (2026-11-25): corrected type errors, sanitizer rerun drift, Markdown smoke-test menu handling, and OneNote `x-none` language markers. Updated vulnerable dependencies and refreshed locked fixtures after confirming their only drift was the existing deferred-style loader change. The automated browser-first checks passed on the working tree; the maintainer subsequently ran `npm ci` in the checkout and reported zero vulnerabilities. Manual acceptance and final CI sign-off remain open.
@@ -376,7 +379,7 @@ Revisit `docs/research/native-onenote/Native-OneNote-Research-Scope-Record.md`, 
   - [ ] Add focused parser, package preflight/extraction, UI, and aggregate native-release commands to `package.json`.
   - [ ] Require `npm run typecheck`, the native release gate, and existing `npm run test:gate:native` MHTML coverage before native promotion.
   - [ ] Update README, release notes, architecture, contracts, UI copy, and the release checklist with proven parser features, named compression modes, limits, result states, and known limitations.
-9. [ ] [P3] Refresh `assets/release/release-converted-output.png` for a future native-support launch only after representative `.one` or `.onepkg` conversion is supported and fixture-verified; show headings, lists, tables, and preserved note content.
+9. [ ] [P3] Refresh `assets/release/release-converted-output.jpg` for a future native-support launch only after representative `.one` or `.onepkg` conversion is supported and fixture-verified; show headings, lists, tables, and preserved note content.
 
 <!-- markdownlint-enable MD007 MD029 MD032 -->
 

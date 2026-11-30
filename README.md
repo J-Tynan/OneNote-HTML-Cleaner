@@ -4,23 +4,33 @@ Convert OneNote MHTML exports into cleaner, portable HTML and ZIP exports entire
 
 OneNote HTML Cleaner is a progressive web app for people who need a practical way to turn exported OneNote pages into cleaner, easier-to-share output without installing a desktop toolchain. The stable release path stays focused on exported MHTML input and a straightforward conversion flow that works well for first-time use as well as repeat batch work.
 
+## Quick Start
+
+1. Export a OneNote page as `.mht` or `.mhtml`. For example, in OneNote for Windows, open a page and choose **File > Export > Page > Single File Web Page**, then export and save it. Export options vary by OneNote version; a notebook export from OneNote for the web is not an MHTML page export.
+2. [Open the app](https://j-tynan.github.io/OneNote-HTML-Cleaner/) in your browser.
+3. Drag in the exported files, or use `Browse files` or `Add from folder`.
+4. Let the app convert automatically, or disable automatic conversion in Advanced options and click `Convert queued files`.
+5. Use a file's actions menu to download it, or use `Download all (ZIP)` for a batch.
+
+The default settings are intended to be enough for HTML output. Advanced options also offer externalized CSS and experimental Markdown export.
+
 ## Why Not Open The OneNote Export Directly?
 
 For many first-time users, the most convincing comparison is not feature depth but the difference between opening a default OneNote `.mhtml` export directly in the browser and opening a cleaned page produced by this app.
 
 Raw OneNote exports are often dense with authoring markup, redundant inline styles, and layout scaffolding. The cleaned HTML produced by this app removes that noise and restores clearer semantic structure, so headings, lists, tables, and images are easier to read, inspect, and reuse.
 
-The section below is prepared for a side-by-side example using the same note in two states:
+The comparison below shows the same note in two states:
 
 - Before: the default OneNote MHTML export opened directly in the browser
 - After: the cleaned result produced by OneNote HTML Cleaner
 
 | Before | After |
 | --- | --- |
-| [![Before screenshot showing the raw OneNote MHTML export with browser warnings and broken layout](<assets/release/thumbnails/before (thumbnail).png>)](<assets/release/before.png>) | [![After screenshot showing the cleaned OneNote HTML Cleaner output with corrected layout](<assets/release/thumbnails/after (thumbnail).png>)](<assets/release/after.png>) |
-| Default OneNote MHTML export opened directly in the browser. In testing, the raw export took more than 1 second to load, showed compatibility warnings, broke parts of the note layout, and could inhibit browser extensions from working as expected, including cases where page-level dark mode was unavailable. | Cleaned output from OneNote HTML Cleaner. The cleaned page restores a more readable layout, removes the browser warning path, behaves more like normal HTML in the browser, and can optionally expose a Light/Black theme toggle in converted pages. |
+| ![Raw OneNote MHTML export showing missing image placeholders.](assets/release/release-before.jpeg) | ![Cleaned HTML version of the same note showing images and emoji.](assets/release/release-after.jpeg) |
+| Raw OneNote MHTML export opened in the browser, with missing image placeholders. | Cleaned HTML of the same note, with images and emoji visible. |
 
-This comparison is intended to show a real exported note with a clean, reasonable before-and-after example rather than a dramatized marketing comparison.
+This example shows images and emoji appearing in the cleaned output where the raw export shows missing image placeholders. Results can vary between notes.
 
 ## Upcoming v1.0.0 Release Scope
 
@@ -32,44 +42,64 @@ This comparison is intended to show a real exported note with a clean, reasonabl
 
 ## Screenshots
 
-These are historical v0.2 screenshots; the current homepage and controls have since changed.
+The following screenshots show the v1.0 workflow and optional export features. The queued-file example uses manual conversion; files convert automatically by default.
 
 <!-- markdownlint-disable MD033 MD010 -->
 
 <table>
 	<tr>
 		<td width="50%">
-			<img src="assets/release/release-import-workflow.png" alt="Homepage showing the import panel, one queued MHTML file, and the convert action.">
+			<img src="assets/release/release-import-workflow.jpeg" alt="Homepage showing three queued MHTML files and an enabled Convert queued files button.">
 		</td>
 		<td width="50%">
-			<img src="assets/release/release-converted-output.png" alt="Converted page showing headings, a table, and preserved handwriting as a raster image.">
+			<img src="assets/release/release-rich-content.jpeg" alt="Converted page showing headings, a table, and handwritten text.">
 		</td>
 	</tr>
 	<tr>
-		<td><strong>Main App</strong><br>Import MHTML files, review the queue, and convert in a single browser-first workflow.</td>
-		<td><strong>Converted Output</strong><br>Converted output preserves document structure, tables, and handwriting as raster content.</td>
+		<td><strong>Manual Conversion</strong><br>With automatic conversion disabled, queue files and start conversion manually.</td>
+		<td><strong>Converted Output</strong><br>Converted HTML preserves headings, a table, and handwriting as a raster image.</td>
 	</tr>
 	<tr>
 		<td width="50%">
-			<img src="assets/release/release-advanced-options-markdown.png" alt="Advanced options expanded with externalized CSS, Markdown export, converted-page theme toggle, and toolbar injection controls visible.">
+			<img src="assets/release/release-advanced-options-markdown.jpeg" alt="Advanced options with Markdown and the Obsidian-compatible flavor selected; HTML-only theme and toolbar options are disabled.">
 		</td>
 		<td width="50%">
-			<img src="assets/release/release-zip-export.png" alt="ZIP export result showing multiple converted files with readable filenames.">
+			<img src="assets/release/release-zip-export.jpg" alt="Four successfully converted files beside a ZIP archive showing their HTML filenames.">
 		</td>
 	</tr>
 	<tr>
-		<td><strong>Advanced Options</strong><br>Advanced options expose optional output controls such as externalized CSS, Markdown export, converted-page theme toggles, and toolbar injection without changing the default HTML workflow.</td>
-		<td><strong>Batch Export</strong><br>Batch exports produce readable filenames that are easier to store and share.</td>
+		<td><strong>Advanced Options</strong><br>Advanced options include experimental Markdown and optional HTML export controls.</td>
+		<td><strong>Batch Export</strong><br>Batch ZIP downloads contain converted HTML files with readable filenames.</td>
+	</tr>
+	<tr>
+		<td width="50%">
+			<img src="assets/release/release-app-dark-theme.jpeg" alt="Homepage in dark theme with an empty file list.">
+		</td>
+		<td width="50%">
+			<img src="assets/release/release-dark-theme.jpeg" alt="Converted Basic Text page with a black background and theme toggle.">
+		</td>
+	</tr>
+	<tr>
+		<td><strong>App Theme</strong><br>The app offers a dark UI theme.</td>
+		<td><strong>Converted-Page Theme</strong><br>An optional theme toggle can add a black background to converted HTML pages.</td>
+	</tr>
+	<tr>
+		<td width="50%">
+			<img src="assets/release/release-toolbar.jpeg" alt="Converted page with its editing toolbar and formatting menu open.">
+		</td>
+		<td width="50%">
+			<img src="assets/release/release-accessibility-structure.jpg" alt="Browser developer tools showing a page-level h1 inside a main landmark.">
+		</td>
+	</tr>
+	<tr>
+		<td><strong>Converted-Page Toolbar</strong><br>An optional editing toolbar can be added to converted HTML pages.</td>
+		<td><strong>Accessibility Note</strong><br>Converted HTML includes a main landmark and a page-level heading.</td>
 	</tr>
 </table>
 
-<p>
-	<img src="assets/release/release-accessibility-structure.png" alt="Exported HTML structure highlighting a single page-level h1 and a main landmark.">
-</p>
-
-<p><strong>Accessibility Note</strong><br>Exported HTML keeps a single page-level heading and a main landmark for a cleaner accessibility baseline.</p>
-
 <!-- markdownlint-enable MD033 MD010 -->
+
+See the [release screenshot inventory](docs/Release-Screenshot-Shot-List.md) for the full set, including desktop, tablet, mobile, and Help views.
 
 ## Why Use It
 
@@ -80,18 +110,6 @@ These are historical v0.2 screenshots; the current homepage and controls have si
 - **Modern, predictable HTML:** The export path targets semantic HTML5 structure, UTF-8 encoding, and stable document organization, which makes repeated runs easier to trust and compare.
 
 - **Simple UX with room to grow:** The default flow stays straightforward for first-time use, while advanced controls remain available when you need Markdown, ZIP-friendly CSS, or other optional export behavior.
-
-## Quick Start
-
-This is the fastest path for someone using the app once.
-
-1. [Open the app](https://j-tynan.github.io/OneNote-HTML-Cleaner/) in your browser.
-2. Drag in your exported OneNote `.mht` or `.mhtml` files, or use `Browse files` or `Add from folder`.
-3. Use Advanced options for manual conversion or externalized CSS. For experimental Markdown, enable `Enable experimental export formats` and select Markdown.
-4. Let the app convert automatically, or click `Convert queued files` if you have disabled auto-convert.
-5. Use a file's actions menu to download it, or use `Download all (ZIP)` for a batch.
-
-If your goal is simply to clean and save an exported OneNote page, the default settings are intended to be enough.
 
 ## Security & Privacy
 
@@ -132,17 +150,11 @@ You can process one file or multiple files in the same session. Batch exports ar
 
 ### Simple Default Flow, Advanced Controls When Needed
 
-Advanced options group optional settings so the default conversion path does not require configuration. They can enable:
-
-- manual convert mode
-- Markdown export
-- externalized CSS for ZIP exports
-- opt-in converted-page theme toggle options for HTML output
-- opt-in converted-page edit toolbar for HTML output
+The default conversion path does not require configuration. For manual conversion, disable automatic conversion in Advanced options and select `Convert queued files` after adding files. The same options provide the optional export features below.
 
 ### Optional Markdown Export
 
-The app can also export experimental Markdown through the advanced export controls. Enable experimental export formats and select Markdown. Obsidian-compatible output is the default flavor, with additional flavors available.
+The app can also export experimental Markdown through the advanced export controls. Enable experimental export formats and select Markdown. HTML remains the default; Obsidian-compatible Markdown is the default flavor, with additional flavors available.
 
 ### Optional Externalized CSS For ZIP Exports
 
@@ -151,6 +163,14 @@ For HTML batch exports, styles can be written to separate CSS files instead of s
 ### Converted-Page Theme Toggle
 
 For HTML exports, Advanced options can add an optional Light or Black toggle to converted pages. The toggle stays off by default and only affects converted HTML output.
+
+The black theme darkens yellow text highlights and uses light text for readability; the light theme retains original highlight and text colors. Reconvert existing pages to include this behavior.
+
+### Converted-Page Edit Toolbar
+
+For HTML exports, Advanced options can add one responsive Edit Mode toolbar to converted pages. Primary editing actions are available across phone, tablet, and desktop widths, with secondary formatting actions under More formatting.
+
+Edit mode covers note text including headings, quotes, lists and table cells. Reconvert the original notes to include toolbar updates.
 
 ### Preserved Rich Content
 
@@ -204,43 +224,6 @@ The app supports a small set of explicit keyboard shortcuts and a broader set of
 - Press `Enter` or `Space` on the focused import dropzone to open the file picker.
 - Press `Enter` or `Space` on focused buttons such as `Browse Files`, `Convert`, `Download`, and the theme toggle.
 - Focus the Advanced options summary and use its native keyboard behavior to expand or collapse the section.
-
-## Release Scope
-
-The upcoming v1.0.0 production scope remains intentionally narrow.
-
-- Supported production conversion path: OneNote MHTML exports
-- Experimental `.one` section recovery is available with no fidelity guarantee; `.onepkg` remains unsupported
-- `.docx` export is not part of this release
-- Other input formats are intentionally outside the current shipped conversion contract
-
-This narrower scope is deliberate. It keeps the app focused on the path that is already validated and ready for day-to-day use.
-
-## Optional Advanced Features
-
-These features are available for users who need more control, but they are not required for the main HTML workflow.
-
-### Markdown Export
-
-In Advanced options, enable experimental export formats and select Markdown instead of HTML. Markdown is experimental; HTML remains the default.
-
-### Externalized CSS
-
-Use externalized CSS when you plan to keep exported HTML and CSS files together, typically in a ZIP download.
-
-### Manual Convert Mode
-
-Disable auto-convert if you want to queue files first and trigger conversion manually with the `Convert` button.
-
-### Converted-Page Theme Toggle
-
-The optional HTML theme toggle darkens yellow text highlights in the black theme and uses light text for readability. Original highlight and text colors remain in the light theme. Reconvert existing pages to include this behavior.
-
-### Converted-Page Edit Toolbar
-
-For HTML exports, Advanced options can inject one responsive Edit Mode toolbar into converted pages when you explicitly enable it. It keeps primary editing actions available across phone, tablet, and desktop widths, with secondary formatting actions under More formatting.
-
-Edit mode covers note text including headings, quotes, lists and table cells. Reconvert the original notes to include toolbar updates.
 
 ## Roadmap
 
@@ -356,6 +339,8 @@ The README is intentionally user-first. If you are working on the project itself
 npm run test:gate:native
 npm run fixtures:rebaseline
 ```
+
+`fixtures:rebaseline` overwrites the locked expected fixtures. Run it only when output changes are intentional and approved.
 
 ### Current Development Notes
 
