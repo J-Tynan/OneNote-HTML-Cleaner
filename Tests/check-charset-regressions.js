@@ -21,10 +21,10 @@ const fixtures = [
     requiresFallback: false,
   },
   {
-    name: 'problematic-mhtml-full-snippet',
-    path: resolveFixturePath(FIXTURE_FILES.PROBLEMATIC_FULL_SNIPPET),
-    description: 'problematic fixture promoted into native locked suite using .mhtml extension',
-    expectedSubstring: '<html',
+    name: 'mhtml-full-snippet',
+    path: resolveFixturePath(FIXTURE_FILES.FULL_MHTML_SNIPPET),
+    description: 'MHTML fixture with quoted-printable content and an embedded image',
+    expectedSubstring: 'Row A',
     requiresFallback: false,
   },
   {

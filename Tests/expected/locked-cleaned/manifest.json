@@ -5,8 +5,8 @@
   "requiredFiles": [
     "Communicate using Markdown.html",
     "DevToys.html",
-    "Problematic mht-full-snippet.html",
-    "Problematic mht-sample.html",
+    "mht-full-snippet.html",
+    "mht-sample.html",
     "Resolve merge conflicts.html",
     "Test Handwriting.html",
     "Test File.html"
@@ -19,8 +19,8 @@
   "hashes": {
     "Communicate using Markdown.html": "538586b15ee75f00bc539a07d2d513da8533623649e5a09c3024ec84b2e3f705",
     "DevToys.html": "703a7144a2338657b082dbb4f239078c4eb7d99c30a3dcb800b979f259456080",
-    "Problematic mht-full-snippet.html": "dfbadaf288c3899204016eba6cef80f7db05d8f2a8a642dc8f21b45367f9b883",
-    "Problematic mht-sample.html": "431cb1c979f422bb0ec9d3672b127f1ab85f074fd290ae43ce3c760efe3b0ee4",
+    "mht-full-snippet.html": "dfbadaf288c3899204016eba6cef80f7db05d8f2a8a642dc8f21b45367f9b883",
+    "mht-sample.html": "431cb1c979f422bb0ec9d3672b127f1ab85f074fd290ae43ce3c760efe3b0ee4",
     "Resolve merge conflicts.html": "63f306e7c2f02b2178668fe8d8e63bbfe7ea06100902651526789385f680e653",
     "Test Handwriting.html": "b40e2e3670c3f2602fbfeadf9edcea82e0650cdf54cf6b2502e49b3cc46828ee",
     "Test File.html": "c2bcb90839eadea0e2f0ed4e600f63f4c0bc72e8dde7df8797ab2ebf72fd5dfb"

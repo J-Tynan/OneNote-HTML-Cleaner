@@ -10,8 +10,8 @@
   "requiredFiles": [
     "Communicate using Markdown.html",
     "DevToys.html",
-    "Problematic mht-full-snippet.html",
-    "Problematic mht-sample.html",
+    "mht-full-snippet.html",
+    "mht-sample.html",
     "Resolve merge conflicts.html",
     "Test Handwriting.html",
     "Test File.html"
@@ -40,7 +40,7 @@
         "Single File Web Page"
       ]
     },
-    "Problematic mht-full-snippet.html": {
+    "mht-full-snippet.html": {
       "mustContain": [
         "<main",
         "<h1"
@@ -50,7 +50,7 @@
         "Single File Web Page"
       ]
     },
-    "Problematic mht-sample.html": {
+    "mht-sample.html": {
       "mustContain": [
         "<main",
         "<h1"

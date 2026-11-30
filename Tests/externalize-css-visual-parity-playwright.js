@@ -5,10 +5,12 @@ import { startStaticServer } from './playwright-server-helper.js';
 
 function resolveFixtureSource(testsDir, cleanedHtmlName) {
   const stem = String(cleanedHtmlName || '').replace(/\.html$/i, '');
-  const candidates = [`${stem}.mht`, `${stem}.mhtml`];
-  for (const name of candidates) {
-    const filePath = path.join(testsDir, name);
-    if (fs.existsSync(filePath)) return { name, filePath };
+  const candidates = [`${stem}.mhtml`, `${stem}.mht`];
+  for (const dir of [testsDir, path.join(testsDir, 'fixtures')]) {
+    for (const name of candidates) {
+      const filePath = path.join(dir, name);
+      if (fs.existsSync(filePath)) return { name, filePath };
+    }
   }
   return null;
 }

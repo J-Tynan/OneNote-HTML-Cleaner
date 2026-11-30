@@ -35,14 +35,14 @@ jobs:
       - name: Run OneNote sanitizer unit tests
         run: node Tests/sanitizer-onenote.unit.js
 
-      - name: Check exported HTML for C0 controls
-        run: node Tests/check-c0-exported.js
-
       - name: Check pipeline output for C0 controls
         run: npm run test:check-c0-pipeline
 
       - name: Regenerate cleaned fixtures and run native gates
         run: npm run test:gate:native
+
+      - name: Check exported HTML for C0 controls
+        run: node Tests/check-c0-exported.js
 
       - name: Start static server
         run: |

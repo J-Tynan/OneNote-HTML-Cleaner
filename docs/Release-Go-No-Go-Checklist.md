@@ -22,7 +22,7 @@ The goal is to confirm that the production contract and public-facing copy descr
 - [x] Public docs avoid broader browser-compatibility claims than the recorded verification supports.
 - [x] Service-worker update guidance is present: reload first, then unregister and reload only if stale assets persist.
 - [x] Screenshot asset filenames in `assets/release/` match the active release docs.
-- [ ] Confirm v1.0 screenshot captions and alt text remain accurate.
+- [x] Confirm v1.0 screenshot captions and alt text remain accurate.
 - [ ] Final `v1.0.0` RC verification results are recorded after the release-facing docs are locked.
 - [ ] Create the `v1.0.0` tag only after `main` is green and all release checks are complete.
 
@@ -74,13 +74,13 @@ Use [the screenshot inventory](Release-Screenshot-Shot-List.md) for the complete
 
 Complete this section only after the release-facing docs are locked and the final `v1.0.0` validation pass has run.
 
-- [ ] `npm ci`
-- [ ] `npm run typecheck`
-- [ ] `npm run test:gate:native` (existing MHTML regression gate; this does not establish native support)
-- [ ] Focused Playwright smoke coverage for MHTML import, output options, ZIP export, unsupported-format messaging, and responsive UI
-- [ ] Accessibility audits
-- [ ] Manual acceptance recorded for `.mht` / `.mhtml` import, experimental `.one` recovery and unsupported `.onepkg` messaging, HTML and experimental Markdown output, ZIP contents, externalized CSS links, offline reopen and conversion, and responsive/accessibility-critical UI states
-- [ ] Confirm CI is green on `main`
+- [x] `npm ci`
+- [x] `npm run typecheck`
+- [x] `npm run test:gate:native` (existing MHTML regression gate; this does not establish native support)
+- [x] `npm run test:smoke:release` (focused Chromium coverage for MHTML import, output options, ZIP export, unsupported-format messaging, and responsive UI)
+- [x] Accessibility audits
+- [x] Manual acceptance recorded for `.mht` / `.mhtml` import, experimental `.one` recovery and unsupported `.onepkg` messaging, HTML and experimental Markdown output, ZIP contents, externalized CSS links, offline reopen and conversion, and responsive/accessibility-critical UI states
+- [x] Confirm CI is green on `main`
 
 Recorded on `TBD`.
 

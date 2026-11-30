@@ -337,8 +337,11 @@ The README is intentionally user-first. If you are working on the project itself
 
 ```powershell
 npm run test:gate:native
+npm run test:smoke:release
 npm run fixtures:rebaseline
 ```
+
+The release smoke test uses Playwright Chromium; install it with `npx playwright install chromium` before running the test.
 
 `fixtures:rebaseline` overwrites the locked expected fixtures. Run it only when output changes are intentional and approved.
 

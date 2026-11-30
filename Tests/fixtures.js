@@ -6,8 +6,7 @@ export const FIXTURE_FILES = Object.freeze({
   TEST_FILE: 'Test File.mht',
   COMMUNICATE_MARKDOWN: 'Communicate using Markdown.mht',
   DEVTOOLS: 'DevToys.mht',
-  PROBLEMATIC_FULL_SNIPPET: 'Problematic mht-full-snippet.mhtml',
-  PROBLEMATIC_SAMPLE: 'Problematic mht-sample.mht',
+  FULL_MHTML_SNIPPET: 'mht-full-snippet.mhtml',
   SAMPLE_MHT_SNIPPET: 'mht-sample.mht',
   FULL_MHT_SNIPPET: 'mht-full-snippet.mht'
 });
