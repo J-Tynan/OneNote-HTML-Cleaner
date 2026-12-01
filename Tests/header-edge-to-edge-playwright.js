@@ -89,7 +89,6 @@ async function assertWorkbenchContentFits(page, viewportLabel) {
       rect.left < other.right && rect.right > other.left && rect.top < other.bottom && rect.bottom > other.top
     )));
     const documentHasHorizontalOverflow = document.documentElement.scrollWidth > window.innerWidth + 1;
-
     return {
       ok: contained && selectionSummaryUsable && !actionOverlap && !documentHasHorizontalOverflow,
       contained,
@@ -128,12 +127,18 @@ async function assertResponsiveResults(page, width, populated) {
       : width < 768 || width >= 1024 ? ['Name', 'Type', 'Status', 'Size', 'Actions']
         : ['Name', 'Status', 'Actions'];
     const headerNames = headerVisible ? visibleHeaders.map((element) => element.textContent.trim()) : [];
-    const headerTextFits = !headerVisible || visibleHeaders.every((element) => {
+    const headerOverflow = headerVisible ? visibleHeaders.flatMap((element) => {
       const range = document.createRange();
       range.selectNodeContents(element);
-      return within(range.getBoundingClientRect(), element.getBoundingClientRect())
-        && within(range.getBoundingClientRect(), cardRect);
-    });
+      const textRect = range.getBoundingClientRect();
+      const cellRect = element.getBoundingClientRect();
+      return within(textRect, cellRect) && within(textRect, cardRect) ? [] : [{
+        text: element.textContent.trim(),
+        textRect: textRect.toJSON(),
+        cellRect: cellRect.toJSON()
+      }];
+    }) : [];
+    const headerTextFits = headerOverflow.length === 0;
     const tracksAligned = !populated || !headerVisible || [
       [headers[0], row.querySelector('.file-item__name')],
       [headers[1], row.querySelector('.file-item__type')],
@@ -152,18 +157,24 @@ async function assertResponsiveResults(page, width, populated) {
       && !actionRects.some((rect, index) => actionRects.slice(index + 1).some((other) => (
         rect.left < other.right && rect.right > other.left && rect.top < other.bottom && rect.bottom > other.top
       )));
-    const labelsFit = [...actionRow.querySelectorAll('button')].every((button) => {
+    const labelOverflow = [...actionRow.querySelectorAll('button')].flatMap((button) => {
       const label = button.lastElementChild;
-      if (!label) return false;
+      if (!label) return [{ text: button.textContent.trim(), reason: 'label missing' }];
       const range = document.createRange();
       range.selectNodeContents(label);
       const lines = [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
-      return lines.length === 1 && within(lines[0], button.getBoundingClientRect());
+      const buttonRect = button.getBoundingClientRect();
+      return lines.length === 1 && within(lines[0], buttonRect) ? [] : [{
+        text: label.textContent.trim(),
+        lines: lines.map((rect) => rect.toJSON()),
+        buttonRect: buttonRect.toJSON()
+      }];
     });
+    const labelsFit = labelOverflow.length === 0;
     return {
       ok: headerNames.join('|') === expectedHeaders.join('|')
         && headerTextFits && tracksAligned && actionsFit && labelsFit,
-      headerNames, expectedHeaders, headerTextFits, tracksAligned, actionsFit, labelsFit
+      headerNames, expectedHeaders, headerTextFits, headerOverflow, tracksAligned, actionsFit, labelsFit, labelOverflow
     };
   }, { width, populated });
 
@@ -178,7 +189,7 @@ async function assertResponsiveResize(browser, url) {
   try {
     await page.addInitScript(() => localStorage.setItem('autoConvertEnabled', 'false'));
     await page.goto(url, { waitUntil: 'networkidle' });
-    const widths = [320, 390, 639, 640, 700, 767, 768, 820, 1023, 1024, 1100, 1249, 1250, 1366];
+    const widths = [320, 390, 639, 640, 700, 767, 768, 820, 1023, 1024, 1100, 1249, 1250, 1366, 1920];
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       await assertResponsiveResults(page, width, false);

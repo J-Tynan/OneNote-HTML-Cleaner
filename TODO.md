@@ -305,13 +305,17 @@ First-pass release tasks:
 
 - [x] [P1] Confirm README, in-app messaging, architecture/contracts, and release notes consistently describe experimental `.one` recovery and unsupported `.onepkg` conversion. (2026-11-30)
 - [ ] [P1] Run the release verification pass: `npm ci`, `npm run typecheck`, `npm run test:gate:native`, relevant Playwright smoke tests, and accessibility audits; record results in the release checklist.
-- [ ] [P1] Perform clean-profile manual acceptance of MHTML import, experimental `.one` recovery, HTML and Markdown output, ZIP contents, offline use, optional externalized CSS, unsupported `.onepkg` messaging, and responsive/accessibility-critical UI states.
+- [x] [P1] Perform clean-profile manual acceptance of MHTML import, experimental `.one` recovery, HTML and Markdown output, ZIP contents, offline use, optional externalized CSS, unsupported `.onepkg` messaging, and responsive/accessibility-critical UI states. (Maintainer reported all items passed on 2026-11-29 on a Windows 11 laptop.)
 - [ ] [P1] Recheck release notes and support documentation before final sign-off so they still represent the browser-first product and the limitations of experimental native recovery.
 - [x] [P3] Capture and document the current release screenshot set. (2026-11-30; see `docs/Release-Screenshot-Shot-List.md`.)
-- [ ] [P3] Confirm screenshot captions and alt text remain accurate as recorded in the release checklist; further screenshot updates are optional and do not gate `v1.0.0`.
+- [x] [P3] Confirm screenshot captions and alt text remain accurate as recorded in the release checklist; further screenshot updates are optional and do not gate `v1.0.0`. (Recorded in `docs/Release-Go-No-Go-Checklist.md`.)
+- [ ] [P1] Investigate and fix the failing `main` Smoke Tests run ([run 46472577367](https://github.com/J-Tynan/OneNote-HTML-Cleaner/actions/runs/46472577367)): `header-edge-to-edge-playwright` reports that the results header text does not fit at 640px. Confirm CI is green on the final release commit.
+  - Local follow-up: adjusted the responsive header, action buttons, and mobile layout; the previously failing Playwright test passes with Linux Chromium. CI confirmation remains pending.
 - [ ] [P1] Tag `v1.0.0` only after CI, the release verification pass, and manual acceptance are complete.
 
-Verification follow-up (2026-11-25): corrected type errors, sanitizer rerun drift, Markdown smoke-test menu handling, and OneNote `x-none` language markers. Updated vulnerable dependencies and refreshed locked fixtures after confirming their only drift was the existing deferred-style loader change. The automated browser-first checks passed on the working tree; the maintainer subsequently ran `npm ci` in the checkout and reported zero vulnerabilities. Manual acceptance and final CI sign-off remain open.
+Verification follow-up (2026-11-25): corrected type errors, sanitizer rerun drift, Markdown smoke-test menu handling, and OneNote `x-none` language markers. Updated vulnerable dependencies and refreshed locked fixtures after confirming their only drift was the existing deferred-style loader change. The automated browser-first checks passed on the working tree; the maintainer subsequently ran `npm ci` in the checkout and reported zero vulnerabilities.
+
+Release checklist follow-up (2026-12-01): the release checklist marks automated checks and manual acceptance complete. The maintainer confirmed clean-profile manual acceptance on 2026-11-29 in Microsoft Edge v158 on Windows 11. The final RC record has no date, and CI is not green on `main`; final release verification and sign-off remain open.
 
 ## Native OneNote Research (Deferred, Unscheduled)
 
