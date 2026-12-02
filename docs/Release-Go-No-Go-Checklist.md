@@ -23,7 +23,7 @@ The goal is to confirm that the production contract and public-facing copy descr
 - [x] Service-worker update guidance is present: reload first, then unregister and reload only if stale assets persist.
 - [x] Screenshot asset filenames in `assets/release/` match the active release docs.
 - [x] Confirm v1.0 screenshot captions and alt text remain accurate.
-- [ ] Final `v1.0.0` RC verification results are recorded after the release-facing docs are locked.
+- [x] Final `v1.0.0` RC verification results are recorded after the release-facing docs are locked.
 - [ ] Create the `v1.0.0` tag only after `main` is green and all release checks are complete.
 
 ## Browser And Runtime Verification Notes
@@ -78,13 +78,19 @@ Complete this section only after the release-facing docs are locked and the fina
 - [x] `npm run typecheck`
 - [x] `npm run test:gate:native` (existing MHTML regression gate; this does not establish native support)
 - [x] `npm run test:smoke:release` (focused Chromium coverage for MHTML import, output options, ZIP export, unsupported-format messaging, and responsive UI)
-- [x] Accessibility audits
+- [x] Accessibility audits (app and exported HTML; see contrast caveat below)
 - [x] Manual acceptance recorded for `.mht` / `.mhtml` import, experimental `.one` recovery and unsupported `.onepkg` messaging, HTML and experimental Markdown output, ZIP contents, externalized CSS links, offline reopen and conversion, and responsive/accessibility-critical UI states
-- [x] Confirm CI is green on `main` ([Smoke Tests run 46701497331](https://github.com/J-Tynan/OneNote-HTML-Cleaner/actions/runs/46701497331) passed on `de47e69`).
+- [x] Confirm CI is green on the verified `main` commit ([Smoke Tests run 46901543501](https://github.com/J-Tynan/OneNote-HTML-Cleaner/actions/runs/46901543501) passed on `fa5bd25`). Reconfirm CI on the commit to be tagged if `main` changes.
+
+Automated verification: 2026-12-02, commit `fa5bd257ab232553751baef51c793fc0a6240b9b`, Windows, Node.js 24.12.0, npm 11.18.0, Playwright Chromium 145.0.7632.6. `npm ci` reported zero vulnerabilities and warned that the `@parcel/watcher` install script was not approved.
+
+The release smoke, Markdown smoke (all four flavors), native UI, service-worker update/offline, and responsive header tests passed. The Markdown smoke initially timed out waiting for a worker while the regression gate was also running; it passed when rerun separately.
+
+The app accessibility audit reported no serious or critical violations. The exported HTML audit passed its blocking policy across 22 files in light and dark themes. It excludes color-contrast violations from the blocking policy: four files had a serious or critical contrast finding in each theme, preserved from source styling. This is not a claim of full accessibility conformance.
 
 Manual acceptance: maintainer reported all items passed using a clean profile in Microsoft Edge v158 on a Windows 11 laptop on 2026-11-29.
 
-Recorded on `TBD`.
+Recorded on `2026-12-02`.
 
 ## Release Decision
 

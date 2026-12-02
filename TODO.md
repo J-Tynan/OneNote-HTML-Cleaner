@@ -304,7 +304,7 @@ Success criteria:
 First-pass release tasks:
 
 - [x] [P1] Confirm README, in-app messaging, architecture/contracts, and release notes consistently describe experimental `.one` recovery and unsupported `.onepkg` conversion. (2026-11-30)
-- [ ] [P1] Run the release verification pass: `npm ci`, `npm run typecheck`, `npm run test:gate:native`, relevant Playwright smoke tests, and accessibility audits; record results in the release checklist.
+- [x] [P1] Run the release verification pass: `npm ci`, `npm run typecheck`, `npm run test:gate:native`, relevant Playwright smoke tests, and accessibility audits; record results in the release checklist. (2026-12-02; verified `fa5bd25`, with the exported contrast caveat recorded in `docs/Release-Go-No-Go-Checklist.md`.)
 - [x] [P1] Perform clean-profile manual acceptance of MHTML import, experimental `.one` recovery, HTML and Markdown output, ZIP contents, offline use, optional externalized CSS, unsupported `.onepkg` messaging, and responsive/accessibility-critical UI states. (Maintainer reported all items passed on 2026-11-29 on a Windows 11 laptop.)
 - [x] [P1] Recheck release notes and support documentation before final sign-off so they still represent the browser-first product and the limitations of experimental native recovery. (2026-12-02; corrected stale tag, workbench, Markdown, and download descriptions.)
 - [x] [P3] Capture and document the current release screenshot set. (2026-11-30; see `docs/Release-Screenshot-Shot-List.md`.)
@@ -314,7 +314,7 @@ First-pass release tasks:
 
 Verification follow-up (2026-11-25): corrected type errors, sanitizer rerun drift, Markdown smoke-test menu handling, and OneNote `x-none` language markers. Updated vulnerable dependencies and refreshed locked fixtures after confirming their only drift was the existing deferred-style loader change. The automated browser-first checks passed on the working tree; the maintainer subsequently ran `npm ci` in the checkout and reported zero vulnerabilities.
 
-Release checklist follow-up (2026-12-02): the release checklist marks automated checks and manual acceptance complete. The maintainer confirmed clean-profile manual acceptance on 2026-11-29 in Microsoft Edge v158 on Windows 11. CI passed on `main` (`de47e69`). The release-docs recheck is complete; the final verification record and tag remain open.
+Release checklist follow-up (2026-12-02): the maintainer confirmed clean-profile manual acceptance on 2026-11-29 in Microsoft Edge v158 on Windows 11. The release-docs recheck and final verification record are complete, and CI passed on `fa5bd25`. Reconfirm CI on the commit to be tagged; the tag remains open.
 
 ## Native OneNote Research (Deferred, Unscheduled)
 
