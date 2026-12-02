@@ -274,7 +274,7 @@ If the result is not close enough to the source note, treat it as a fidelity iss
 
 ### Why is a download stuck?
 
-`Download selected` and `Download all (ZIP)` both produce ZIP files; extract the ZIP to access the converted HTML. In Edge, check Downloads (`Ctrl+J`) for a warning or other status, and verify that the download folder has enough space and is writable. Try a fresh browser profile to rule out extensions or profile settings. If the app may be stale, follow the service-worker steps below and convert the file again.
+`Download selected` and `Download all (ZIP)` produce ZIP files; extract them to access the converted output. A selection containing native pages can produce separate ZIP downloads for each native section, in addition to a ZIP for selected MHTML outputs. In Edge, check Downloads (`Ctrl+J`) for a warning or other status, and verify that the download folder has enough space and is writable. Try a fresh browser profile to rule out extensions or profile settings. If the app may be stale, follow the service-worker steps below and convert the file again.
 
 ### Why does the service worker show an old version?
 

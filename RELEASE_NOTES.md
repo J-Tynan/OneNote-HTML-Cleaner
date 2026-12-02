@@ -12,7 +12,7 @@ Browser-first production release for the supported OneNote MHTML cleanup workflo
 - Consolidated release-path browser-test helpers so the shipped workflow is faster to verify and maintain.
 - Polished high-visibility homepage and results controls for steadier desktop and mobile presentation.
 - Tightened release-facing copy, screenshot wording, and reusable launch notes so the current shipped workflow is described consistently.
-- Kept experimental Markdown export, externalized CSS, converted-page theme toggles, and toolbar injection explicitly optional advanced features.
+- Kept experimental Markdown export and the externalized CSS, converted-page theme toggle, and toolbar injection features optional.
 - Includes accessibility coverage and clear unsupported-format messaging in the release scope.
 
 ### Supported In This Release
@@ -25,9 +25,10 @@ Browser-first production release for the supported OneNote MHTML cleanup workflo
 ### Known Limitations
 
 - Native `.one` sections use experimental heuristic recovery and may produce incomplete or inaccurate output; review it before use. Native `.onepkg` notebooks are unsupported.
+- Experimental Markdown is structure-first and does not preserve the page layout.
 - `.docx` export remains out of scope for `1.0.0`.
 - Handwriting from exported MHTML is preserved as raster content rather than editable vector ink.
-- Externalized CSS, toolbar injection, and converted-page theme toggle remain opt-in and are best suited to workflows that keep related assets together.
+- Externalized CSS is opt-in and intended for ZIP workflows that keep HTML and CSS together. Toolbar injection and the converted-page theme toggle are also opt-in.
 
 ### Notes For Release Review
 

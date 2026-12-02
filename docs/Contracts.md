@@ -7,11 +7,11 @@
 - Keep HTML structure stable unless a specific repair rule requires adjustment.
 - Optional migration may convert safe inline typography/margins to utility classes.
 
-## Canonical OneNote tag contract
+## Proposed OneNote tag contract
 
-The pipeline now normalizes supported built-in OneNote tags into canonical semantic HTML.
+Semantic OneNote tag parsing is deferred; the current pipeline does not produce this canonical markup. The following is a proposed contract for future work, not a description of the current output.
 
-The public tag contract is:
+The proposed public tag contract is:
 
 ```html
 <span class="onenote-tag" data-tag="todo" data-label="To Do" data-state="unchecked">
@@ -26,12 +26,10 @@ Contract notes:
 - `data-state` is optional and is used only for stateful tags.
 - `data-variant` is reserved for future use when a tag family needs additional specificity.
 - For the built-in tag set, priority is modeled in `data-tag` rather than a separate `data-priority` field.
-- The current parser scope is limited to built-in default tags detected at block-leading positions in exported MHTML/HTML.
-- `.onenote-tag` and `.tag-label` are stable public hooks for styling and downstream export logic.
-- Tags are emitted as semantic inline content, not as interactive controls.
-- Converted HTML injects a minimal inline fallback stylesheet for canonical tags so standalone files keep tag rendering even when no packaged CSS asset is present.
-- Shared output CSS also provides the same spacing, alignment, checked-state readability, and emoji rendering baseline; the canonical HTML contract stays unchanged.
-- Markdown export may render canonical tags as task markers or emoji-prefixed text while keeping the underlying HTML tag contract unchanged.
+- The proposed parser scope is limited to built-in default tags detected at block-leading positions in exported MHTML/HTML.
+- `.onenote-tag` and `.tag-label` are proposed public hooks for styling and downstream export logic.
+- Tags are intended to be semantic inline content, not interactive controls.
+- Rendering, standalone styling, and Markdown handling require separate implementation and verification.
 
 No tag-specific worker config keys are part of the stable shipped contract yet.
 
@@ -145,7 +143,7 @@ contract defines the model independently of a particular renderer.
 
 Each node has a stable ID, optional parent ID, kind, display name, relative
 path, source kind, status, size, child IDs, and derived leaf counts. Node kinds
-are `folder`, `notebook`, `section`, `page`, and `file`.
+are `folder`, `notebook`, `section-group`, `section`, `page`, and `file`.
 
 - A flat MHT/MHTML queue entry becomes a `file` leaf.
 - A browser-provided relative path may create `folder` ancestors only. It must
@@ -159,14 +157,13 @@ are `folder`, `notebook`, `section`, `page`, and `file`.
   mixed, or unchecked from descendant leaves.
 - Search matches name, relative path, status, and message. Matching descendants
   keep all ancestors visible, while non-matching siblings stay hidden.
-- Per-row download/remove actions apply to the represented leaf or documented
-  descendant set. Bulk actions must not include unsupported, failed, or
-  output-less leaves.
+- Per-row download/remove actions are shown for leaves. Bulk downloads use
+  available outputs; unsupported, failed, or output-less entries have no output
+  to include.
 
-The current implementation maintains the normalized projection in parallel
-with the existing flat renderer. The tree renderer, directory intake, search,
-selection, and bulk actions are implemented in later milestones; their UI may
-not claim behavior that is not yet connected to this contract.
+The current UI renders the tree and connects folder intake, search, filtering,
+selection, and bulk downloads. Selected native pages are downloaded per section,
+separately from selected MHTML outputs.
 
 Draft records written by the workbench-aware UI use schema version 2 and retain
 `relativePath` per queue entry. Version-1 records without this field restore by

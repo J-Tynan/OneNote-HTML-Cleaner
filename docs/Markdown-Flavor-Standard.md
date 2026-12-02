@@ -24,7 +24,7 @@ These links are normative references for interoperability goals. Project behavio
 
 ## Contract Scope
 
-Markdown export is structure-first and generated from sanitized HTML, not raw MHTML.
+Markdown export is experimental, structure-first, and generated from sanitized HTML, not raw MHTML. Page layout is not preserved.
 
 Current contract boundaries:
 
@@ -63,13 +63,14 @@ Current adapters apply these shared transformations for every flavor:
 - task list marker normalization (`[X]` -> `[x]`)
 - table delimiter normalization (pipe table delimiter row consistency)
 - fenced code normalization (`~~~` -> `````)
-- canonical OneNote tags in sanitized HTML render as markdown text without inline HTML
+
+Before flavor adaptation, the converter can turn paragraphs with a `To Do` image into task text using a heuristic; semantic OneNote tag parsing is deferred.
 
 ### Flavor-specific behavior currently implemented
 
 - `obsidian`: no additional transform beyond shared normalization.
-- `commonmark`: no additional transform beyond shared normalization.
-- `gfm`: no additional transform beyond shared normalization.
+- `commonmark`: escapes task markers as literal text.
+- `gfm`: turns matching URL-label links into autolinks.
 - `markdown-extra`: applies shared normalization plus blank-line collapse (`3+` consecutive newlines -> `2`).
 
 ## Behavior Matrix (Phase 1)
@@ -79,21 +80,15 @@ Current adapters apply these shared transformations for every flavor:
 | Flavor selectable in UI | Yes | Yes | Yes | Yes |
 | Flavor normalized/fallback to default | Yes | Yes | Yes | Yes |
 | Task list marker normalization | Yes | Yes | Yes | Yes |
-| Canonical todo-family OneNote tags become task items | Yes | Escaped per CommonMark task policy | Yes | Yes |
-| Canonical non-task OneNote tags become emoji-prefixed text | Yes | Yes | Yes | Yes |
+| Heuristically detected To Do paragraphs become task items | Yes | Escaped per CommonMark task policy | Yes | Yes |
 | Table delimiter normalization | Yes | Yes | Yes | Yes |
 | Fenced code delimiter normalization | Yes | Yes | Yes | Yes |
 | Extra blank-line collapse policy | No | No | No | Yes |
-| Flavor-specific syntax divergence (beyond above) | Not yet | Not yet | Not yet | Limited |
+| Matching URL-label links become autolinks | No | No | Yes | No |
 
-## Canonical OneNote Tag Rendering
+## OneNote Tag Handling
 
-When sanitized HTML contains canonical `.onenote-tag` elements:
-
-- `todo` and `todo-priority-1` render as markdown task items.
-- `commonmark` continues to escape those task markers as literal text per the existing task policy.
-- Non-task built-in tags render as emoji-prefixed markdown text using the repository mapping research.
-- Markdown output must remain free of raw structural inline HTML such as `<span>` wrappers.
+The Markdown converter uses a limited To Do image and text heuristic, not a semantic OneNote tag parser. Other built-in tag rendering and the proposed canonical tag contract remain future work; see [Contracts.md](Contracts.md). Markdown output must remain free of raw structural inline HTML such as `<span>` wrappers.
 
 ## Test Artifact Map
 

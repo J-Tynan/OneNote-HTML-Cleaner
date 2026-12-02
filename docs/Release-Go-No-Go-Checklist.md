@@ -80,7 +80,7 @@ Complete this section only after the release-facing docs are locked and the fina
 - [x] `npm run test:smoke:release` (focused Chromium coverage for MHTML import, output options, ZIP export, unsupported-format messaging, and responsive UI)
 - [x] Accessibility audits
 - [x] Manual acceptance recorded for `.mht` / `.mhtml` import, experimental `.one` recovery and unsupported `.onepkg` messaging, HTML and experimental Markdown output, ZIP contents, externalized CSS links, offline reopen and conversion, and responsive/accessibility-critical UI states
-- [ ] Confirm CI is green on `main` (the Smoke Tests run for `589b840` failed: [run 46472577367](https://github.com/J-Tynan/OneNote-HTML-Cleaner/actions/runs/46472577367)).
+- [x] Confirm CI is green on `main` ([Smoke Tests run 46701497331](https://github.com/J-Tynan/OneNote-HTML-Cleaner/actions/runs/46701497331) passed on `de47e69`).
 
 Manual acceptance: maintainer reported all items passed using a clean profile in Microsoft Edge v158 on a Windows 11 laptop on 2026-11-29.
 
