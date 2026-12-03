@@ -32,7 +32,7 @@ The comparison below shows the same note in two states:
 
 This example shows images and emoji appearing in the cleaned output where the raw export shows missing image placeholders. Results can vary between notes.
 
-## Upcoming v1.0.0 Release Scope
+## v1.0.0 Release Scope
 
 - Convert exported OneNote `.mht` and `.mhtml` files locally in the browser, with cleaned HTML, experimental Markdown, and ZIP export for batches.
 - Hardened MHTML-to-HTML conversion against edge-case layout, list, table, whitespace, and inline-resource regressions while keeping deterministic browser-first output.
@@ -237,7 +237,7 @@ The roadmap is focused on expanding the product carefully without weakening the 
 
 ### Planned Product Expansion
 
-- Future output formats, if considered, require a separate scope decision; the planned v1.0.0 outputs are HTML, experimental Markdown, and ZIP.
+- Future output formats, if considered, require a separate scope decision; the v1.0.0 outputs are HTML, experimental Markdown, and ZIP.
 - future investigation of richer converted-page editing workflows beyond the current optional toolbar presets
 - Improved native `.one` and `.onepkg` parsing remains deferred research; the existing `.one` heuristic path is experimental.
 

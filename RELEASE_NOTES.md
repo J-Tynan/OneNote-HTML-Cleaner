@@ -2,7 +2,7 @@
 
 <!-- markdownlint-disable MD024 -->
 
-## 1.0.0 - Unreleased
+## 1.0.0
 
 Browser-first production release for the supported OneNote MHTML cleanup workflow.
 
@@ -30,12 +30,11 @@ Browser-first production release for the supported OneNote MHTML cleanup workflo
 - Handwriting from exported MHTML is preserved as raster content rather than editable vector ink.
 - Externalized CSS is opt-in and intended for ZIP workflows that keep HTML and CSS together. Toolbar injection and the converted-page theme toggle are also opt-in.
 
-### Notes For Release Review
+### Notes For Users
 
 - The shipped production path remains browser-first OneNote MHTML cleaning.
 - Advanced export and converted-page features remain optional and do not change the default HTML workflow.
 - If the app appears to be running stale assets after an update, reload the page first. If the older worker still persists, unregister the service worker and reload.
-- Keep browser-support wording scoped to the browsers actually exercised during the final `v1.0.0` verification pass.
 
 ## 0.2 - 2026-08-29
 
